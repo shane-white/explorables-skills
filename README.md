@@ -25,6 +25,17 @@ explorables/
     for-loop-review.md
 ```
 
+## Examples
+
+Download a page and open it in a browser to play with it.
+
+| Explorable | Page | Brief | Review |
+| --- | --- | --- | --- |
+| Where does the loop stop? | [for loops](examples/for-loop-explorable.html) | [brief](skills/explorable-design/references/example-brief.md) | [review](examples/for-loop-review.md) |
+| What happens on the way back? | [recursion](examples/recursion-explorable.html) | [brief](examples/recursion-brief.md) | [review](examples/recursion-review.md) |
+
+Both are marked Ready, and each review still lists a few small open problems. We left those in on purpose, to show what a review finds and how it separates what must be fixed from what can wait.
+
 ## Using another AI tool
 
 The skills follow the open Agent Skills format. Copy the folders inside `skills` to wherever your tool looks for skills. They refer to each other by name, so keep all four together.
