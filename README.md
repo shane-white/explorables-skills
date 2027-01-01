@@ -40,6 +40,12 @@ Learners need only a current browser.
 
 It checks against WCAG 2.2 AA. Scans find only some accessibility problems, so each report also lists what still needs a person, such as trying a real screen reader. A passing report is not a statement of legal compliance.
 
+## Licence
+
+[MIT](LICENSE), copyright 2027 Shane White. Use it, change it and share it, and keep the licence with any copy of the plugin.
+
+**What you build is yours.** Explorables made with these skills contain code from the starter file and use the embed script. You may use, change, share or sell them, including that code, without adding any notice or credit.
+
 ## Included software
 
 [axe-core](https://github.com/dequelabs/axe-core) by Deque Systems, under the Mozilla Public License 2.0. It is used only for scanning and is never added to your explorables. Its licence is beside it in `skills/explorable-review/assets`.

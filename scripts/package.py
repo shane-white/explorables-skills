@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-files = [ROOT / ".claude-plugin/plugin.json", ROOT / "README.md"]
+files = [ROOT / ".claude-plugin/plugin.json", ROOT / "README.md", ROOT / "LICENSE"]
 files += [f for f in sorted((ROOT / "skills").rglob("*")) if f.is_file() and "evals" not in f.parts]
 
 broken = []
