@@ -1,23 +1,23 @@
 # What happens on the way back?: review
 
-**Verdict:** Not ready, until the designer answers one question
+**Verdict:** Ready
 **Page:** `examples/recursion-explorable.html`, kit version 4, reviewed 1 January 2027 (third review, a recheck of the fixes)
 **Brief:** `examples/recursion-brief.md` (Approved for build, 29 December 2026)
 **Standard:** WCAG 2.2 AA
 
-Nothing on the page has to be fixed. The scan passed, no access check fails, and all six problems from the second review are gone. What remains is a decision: the page leaves out one word shown in the brief's sketch, and a page can only be marked ready once the designer has accepted every difference.
+Nothing on the page has to be fixed. The scan passed, no access check fails, and all six problems from the second review are gone. The one difference from the brief has been accepted. Ready means ready for the checks that need people, listed at the end.
 
-**For the designer:** the brief's sketch has the word "stops" inside the `n = 0` bar. The page leaves that bar blank. The brief's text never asks for the word, so it may only be a caption on the sketch. Is it all right to leave it out? If yes, the verdict becomes Ready. The first review mentioned this. The second wrongly said there were no other differences.
+**Accepted by the designer, 1 January 2027, after the review:** the brief's sketch has the word "stops" inside the `n = 0` bar, and the page leaves that bar blank. The brief now says so. The page itself has not changed since the review.
 
 There is no project profile, so this assumes the high schoolers in the brief on a laptop or tablet, the standard embed code and no events. The reviewer built neither the page nor the fixes, and tried to repeat each problem before reading what had been changed.
 
 ## Problems
 
-In the order learners would feel them. The first needs the designer's answer. The others do not stop the page being ready.
+In the order learners would feel them. The first was accepted by the designer. The others do not stop the page being ready.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| The `n = 0` bar does not say "stops", as it does in the sketch | Accept it, or add the word where there is room | open, for the designer |
+| The `n = 0` bar does not say "stops", as it does in the sketch | Accept it, or add the word where there is room | accepted by the designer, 1 January 2027 |
 | While walking on a laptop or tablet, the spare tray slides sideways, by up to about 95 pixels, as the "paused here" list grows and shrinks beside it. In a narrow window, about 560 to 660 pixels wide, a long list pushes the tray below the code and the chart jumps down by 106 pixels. It was like this before the fixes | Keep room for the longest list, so nothing beside it moves | open, minor |
 | On the narrowest phones, a finished run from 6 with the print line below the call now opens at its end, so it reads 2, 3, 4, 5, 6 and the 1 is off to the left. Cut-off bars and the scroll bar show there is more, but the shadow on that side is hidden behind the labels. This comes with the fix for the opposite problem | Draw the shadow beside the labels | open, minor |
 | With a screen reader, while a print line is picked up, every press of Back or Forward repeats where it can go. Picking it up very quickly after another change can say so twice. This comes with the fixes | Say it once for each time it is picked up | open, minor |
@@ -86,7 +86,6 @@ The 10 problems from the first review stay fixed, as far as can be told without 
 
 ## Still needs a person
 
-- [ ] The designer accepts or declines leaving out "stops"
 - [ ] Someone who knows the subject confirms the rules and wording
 - [ ] Use it with a real screen reader (NVDA, JAWS, VoiceOver or TalkBack), including moving the print line on a tablet
 - [ ] Use it on a real phone or tablet

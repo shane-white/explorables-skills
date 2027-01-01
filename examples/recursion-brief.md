@@ -112,6 +112,7 @@ def dive(n):
 - Changing any setting redraws the chart and moves the marker to the last moment.
 - **While walking,** moments up to the marker are drawn solid and later ones as dashed outlines in quieter colours that can still be read. The line of code now running is highlighted. Beside `dive(n - 1)`, "paused here" lists the `n` of every waiting call. Only output printed so far is shown.
 - Columns shrink so the run fits the page, down to 24 pixels; below that, the chart scrolls sideways.
+- The word "stops" in the sketch is a note for the reader of this brief. The page leaves the `n = 0` bar blank (the designer accepted this on 1 January 2027).
 
 ## Behaviour map
 

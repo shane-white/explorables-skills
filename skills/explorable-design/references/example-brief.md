@@ -3,7 +3,7 @@
 *Example for the skill. The request was: "I want to create an explorable for students learning for loops. I'm imagining a for loop template with pieces that you can change with interactions: the start and end index, the step amount, and a visualization that goes along with it that updates as inputs change." The conversation that led to this brief is in [example-conversation.md](example-conversation.md).*
 
 **Set:** on its own
-**Status:** Draft
+**Status:** Approved, 1 January 2027
 
 # Part 1: For you to correct
 
@@ -106,7 +106,7 @@ The dots update while the learner drags. Step passes through 0 on its way to neg
 | 10 | Row 1 | Drags step to -1 or as far as -4 | No dots; hollow dot at 0 and an arrow pointing away from the gate; "ran 0 times" | Jumping away from the end gives nothing |
 | 11 | Row 1 | Drags start to 3 | Dots on 3 and 4 | Start is included, unlike end |
 | 12 | Row 1 | Drags start to 5 | No dots; hollow dot at the gate; "ran 0 times" | Starting at the end leaves nowhere to go |
-| 13 | Row 1 | Drags start to 12 | No dots; hollow dot at 12, already past the gate; "ran 0 times" | The loop does not turn round by itself |
+| 13 | Row 1 | Drags start to 12 | No dots; hollow dot at 12, already past the gate, and an arrow pointing away from it; "ran 0 times" | The loop does not turn round by itself |
 | 14 | Start 10, end 0, step 1 | Drags step to -1 | Dots on 10 down to 1, gate on 0 | The end is left out when counting down too |
 | 15 | Any | Presses reset | Row 1, with unlocked controls still available | It is safe to try anything |
 

@@ -1,23 +1,23 @@
 # Where does the loop stop?: review
 
-**Verdict:** Not ready, until the designer answers one question
+**Verdict:** Ready
 **Page:** `examples/for-loop-explorable.html`, kit version 4, reviewed 1 January 2027 (third review, a recheck of the fixes)
-**Brief:** `skills/explorable-design/references/example-brief.md` (Draft)
+**Brief:** `skills/explorable-design/references/example-brief.md` (Approved, 1 January 2027, after the review)
 **Standard:** WCAG 2.2 AA
 
-Nothing on the page has to be fixed. The scan passed, no access check fails, and all four problems from the second review are gone. What remains is a decision: the page does one helpful thing the brief does not mention, and a page can only be marked ready once the designer has accepted every difference.
+Nothing on the page has to be fixed. The scan passed, no access check fails, and all four problems from the second review are gone. The one difference from the brief has been accepted. Ready means ready for the checks that need people, listed at the end.
 
-**For the designer:** when the start is dragged past the end, such as `range(12, 5, 1)`, the page draws a small arrow pointing away from the gate. The brief asks for this arrow only when the step is negative (row 10), not here (row 13). It shows why the loop never runs. Is it all right to keep it? If yes, the verdict becomes Ready.
+**Accepted by the designer, 1 January 2027, after the review:** when the start is dragged past the end, such as `range(12, 5, 1)`, the page draws a small arrow pointing away from the gate, which the brief did not mention. It shows why the loop never runs. Row 13 of the brief now includes it. The page itself has not changed since the review.
 
 There is no project profile, so this assumes the learners in the brief (new to loops, on a laptop or tablet), the standard embed code and no events. The reviewer built neither the page nor the fixes, and tried to repeat each problem before reading what had been changed.
 
 ## Problems
 
-In the order learners would feel them. The first needs the designer's answer. The others do not stop the page being ready.
+In the order learners would feel them. The first was accepted by the designer. The others do not stop the page being ready.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| With the start past the end, an arrow the brief does not mention points away from the gate | Accept it and add it to row 13 of the brief, or remove it there | open, for the designer |
+| With the start past the end, an arrow the brief does not mention points away from the gate | Accept it and add it to row 13 of the brief, or remove it there | accepted by the designer, 1 January 2027 |
 | On a phone, stopping on a step of 0 pushes the drawing down by 25 pixels, because Python's error takes two lines. It was like this before the fixes | Reserve one more line for the error on small screens | open, minor |
 | Someone exploring by touch with a screen reader hears "end" on the number, but "Less: Second number, where the gate stands" on a less button that was already open when the number was named. Closing and opening the buttons puts it right. Found in the accessibility tree | Update the buttons' names when the number gets its name | open, minor |
 
@@ -36,7 +36,7 @@ In the order learners would feel them. The first needs the designer's answer. Th
 
 Chrome was driven with real key and mouse input and simulated touch, and the screenshots were looked at by eye. The recheck covered the earlier problems and everything the fixes could have affected. Results marked "kept" come from the second review, because nothing that could change them was touched.
 
-**Against the brief:** kept: rows 1 to 15 match, apart from the arrow in row 13. All 1,521 settings matched real Python (3.9), and the part of the page that works them out has not changed. Row 8 rests on the page's own check. The names and the four invitations match.
+**Against the brief:** kept: rows 1 to 15 match. Row 13 now includes the arrow. All 1,521 settings matched real Python (3.9), and the part of the page that works them out has not changed. Row 8 rests on the page's own check. The names and the four invitations match.
 
 | Access check | Result | Notes |
 | --- | --- | --- |
@@ -80,8 +80,6 @@ The 11 problems from the first review stay fixed. Two were only partly fixed at 
 
 ## Still needs a person
 
-- [ ] The designer accepts or declines the arrow in row 13
-- [ ] The designer approves the brief, which is still a draft
 - [ ] Someone who knows the subject confirms the rules and wording
 - [ ] Use it with a real screen reader (NVDA, JAWS, VoiceOver or TalkBack)
 - [ ] Use it on a real phone or tablet, starting with dragging the gate
