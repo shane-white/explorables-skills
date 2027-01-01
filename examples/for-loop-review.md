@@ -1,99 +1,86 @@
 # Where does the loop stop?: review
 
-**Verdict:** Not ready
-**Page:** `examples/for-loop-explorable.html`, kit version 3, reviewed 1 January 2027 (second review)
+**Verdict:** Not ready, until the designer answers one question
+**Page:** `examples/for-loop-explorable.html`, kit version 4, reviewed 1 January 2027 (third review, a recheck of the fixes)
 **Brief:** `skills/explorable-design/references/example-brief.md` (Draft)
 **Standard:** WCAG 2.2 AA
 
-The page is close. One access check fails, and two small differences from the brief need to be fixed or accepted by the designer.
+Nothing on the page has to be fixed. The scan passed, no access check fails, and all four problems from the second review are gone. What remains is a decision: the page does one helpful thing the brief does not mention, and a page can only be marked ready once the designer has accepted every difference.
 
-There is no project profile, so this assumes the learners in the brief (new to loops, on a laptop or tablet), the standard embed code and no events. The reviewer did not build the page. The brief, the earlier report and the history stayed closed until the page had been used and these findings written down.
+**For the designer:** when the start is dragged past the end, such as `range(12, 5, 1)`, the page draws a small arrow pointing away from the gate. The brief asks for this arrow only when the step is negative (row 10), not here (row 13). It shows why the loop never runs. Is it all right to keep it? If yes, the verdict becomes Ready.
 
-**Since this review:** every problem in the table below was fixed on 1 January 2027 by the builder, who scanned the page again and used it with simulated touch and keys (kit version 4). Everything after the problems table describes the page as it was before. The verdict stays Not ready until someone who did not fix it confirms the fixes.
+There is no project profile, so this assumes the learners in the brief (new to loops, on a laptop or tablet), the standard embed code and no events. The reviewer built neither the page nor the fixes, and tried to repeat each problem before reading what had been changed.
 
 ## Problems
 
-In the order learners would feel them. The first stops the page being ready. The next two do as well, unless the designer accepts them.
+In the order learners would feel them. The first needs the designer's answer. The others do not stop the page being ready.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| Access: someone using a screen reader presses "Show everything" and is not told what it did. They land on the third number. The first number has also opened, but it is behind them, and nothing says so. Opening the numbers by using the page does announce each one | Announce it when the button is pressed, such as "You can now change all three numbers" | fixed, not confirmed |
-| On a phone, the three numbers in the code are narrower to tap than the brief promises: 34 pixels wide on screens up to 400 pixels, and 40 up to 560. The brief says at least 44. They still meet WCAG 2.2 AA, which asks for 24, and the less and more buttons are full size | Widen the tap area without widening the code, or have the designer accept it, since the brief's learners use a laptop or tablet | fixed, not confirmed |
-| Once the first number can be changed, pointing at the first dot no longer lights up its value, because the green ring lies over the dot. Every other dot works. The brief says pointing at a dot highlights its value | Pass pointing on the ring through to the dot beneath | fixed, not confirmed |
-| The drawing still moves a little as the values change: up 4 pixels when a loop has no values, and down 8 on the narrowest phones when the values take two lines. This does not stop the page being ready | Reserve slightly more height for the values | fixed, not confirmed |
+| With the start past the end, an arrow the brief does not mention points away from the gate | Accept it and add it to row 13 of the brief, or remove it there | open, for the designer |
+| On a phone, stopping on a step of 0 pushes the drawing down by 25 pixels, because Python's error takes two lines. It was like this before the fixes | Reserve one more line for the error on small screens | open, minor |
+| Someone exploring by touch with a screen reader hears "end" on the number, but "Less: Second number, where the gate stands" on a less button that was already open when the number was named. Closing and opening the buttons puts it right. Found in the accessibility tree | Update the buttons' names when the number gets its name | open, minor |
 
 ## What the scan found
 
 - Scan: PASSED
-- Page's own checks: CHECKS PASSED: 24 run, 0 failed
+- Page's own checks: CHECKS PASSED: 28 run, 0 failed
 - Accessibility: 0 problems, 1 to look at by eye
-- Looked at: opening view, everything open, all names, the error, walking a countdown, part way; in light, dark and at 320 pixels wide
+- Looked at: opening view, everything open, all names, the error, walking a countdown, part way; in light, dark and at 320 pixels wide. It also pressed every button from every scene
 - Loads or sends over the network: nothing found
 - Scanner: axe-core 4.14.1
 
 **To look at by eye:** contrast of the number line's labels. They use the page's main text colour and are easy to read in light and dark.
 
-**Worth improving:** the scan also notes that the numbers are 34 by 44 pixels at 320 wide, as above. The page's own "Touch areas are at least 44 pixels" check measures only the gate and the first dot, so it passes.
-
 ## What was checked by using it
 
-Chrome was driven with real key and mouse input and simulated touch, and the screenshots were looked at by eye.
+Chrome was driven with real key and mouse input and simulated touch, and the screenshots were looked at by eye. The recheck covered the earlier problems and everything the fixes could have affected. Results marked "kept" come from the second review, because nothing that could change them was touched.
 
-**Against the brief:** no behaviour map row differs. Most were done by hand. Row 2 was done with other ends, and row 8 rests on the page's own check. All 1,521 settings were also compared with real Python (3.9), including the error for a step of 0, and every one matched.
-
-Differences outside the rows: the size of the numbers on a phone, and pointing at the first dot, both as above. Row 13 also shows an arrow pointing away from the gate, which the brief mentions only for row 10. It helps.
-
-The names and the four invitations match.
+**Against the brief:** kept: rows 1 to 15 match, apart from the arrow in row 13. All 1,521 settings matched real Python (3.9), and the part of the page that works them out has not changed. Row 8 rests on the page's own check. The names and the four invitations match.
 
 | Access check | Result | Notes |
 | --- | --- | --- |
-| 1. Tab reaches everything, in order, with an obvious focus | pass | |
-| 2. The aha using only keys | pass | |
-| 3. Focus after a button disappears or switches off | pass | Back, Forward, Reset and Show everything |
-| 4. Nothing traps the focus | pass | |
-| 5. The aha without dragging | pass | Tapping a number brings up less and more |
-| 6. Nothing important only on pointing | pass | Walking shows the same link between dot and value |
-| 7. Dragging follows the finger, and the page still scrolls | pass | Gate, first dot and number, at 320, 390 and 820 pixels wide. Simulated touch |
-| 8. Controls say what they are, and their value | pass | Read from the accessibility tree |
-| 9. Announcements say what happened | pass | "range 0, 4, 2. Ran 2 times: 0, 2." |
-| 10. The aha from announcements alone | pass | That the end is never included can be heard |
-| 11. New controls and names announced, or next in order | fail | Show everything is silent, and the first number is behind the focus. Passes when numbers open one at a time |
-| 12. Works without colour | pass | Checked in greys, light only: filled and dotted dots, solid, dashed and dotted jumps, and the gate all stay distinct |
-| 13. Contrast inside the drawing | pass | Runs still to come are now 7.0 in light and 8.5 in dark |
-| 14. 320 pixels wide | pass | Nothing is cut off or covered, with the less and more buttons open and with 12 values |
-| 15. Reduced motion | pass | Nothing moves |
-| 16. Long movement and flashing | pass | The gate sways once, for about a second |
-| 17. No time limit | pass | |
-| 18. Mistakes can be undone | pass | |
+| 1. Tab reaches everything, in order, with an obvious focus | pass | Rechecked |
+| 2. The aha using only keys | pass | Rechecked |
+| 3. Focus after a button disappears or switches off | pass | Rechecked: Back, Forward, Reset and Show everything |
+| 4. Nothing traps the focus | pass | Kept |
+| 5. The aha without dragging | pass | Rechecked. Each number opens its own less and more buttons, even when tapped near its neighbour |
+| 6. Nothing important only on pointing | pass | Rechecked, including the first dot under its ring |
+| 7. Dragging follows the finger, and the page still scrolls | pass | Gate, first dot and all three numbers dragged again. Scrolling kept. Simulated touch |
+| 8. Controls say what they are, and their value | pass | Rechecked. See the minor problem above |
+| 9. Announcements say what happened | pass | Rechecked, including quick presses one after another. Nothing was lost |
+| 10. The aha from announcements alone | pass | Kept |
+| 11. New controls and names announced, or next in order | pass | Failed last time. Show everything now says both numbers can be changed |
+| 12. Works without colour | pass | Kept |
+| 13. Contrast inside the drawing | pass | Kept |
+| 14. 320 pixels wide | pass | Rechecked with 12 values, while walking, in the error, and with less and more open |
+| 15. Reduced motion | pass | Rechecked. Nothing moves |
+| 16. Long movement and flashing | pass | Kept |
+| 17. No time limit | pass | Kept |
+| 18. Mistakes can be undone | pass | Kept |
 
-**As a learner:** The gate sways, one short line says to drag it, and the aha is visible without reading: dots fill up to the gate and never land on it. Each wrong idea in the brief is contradicted by the picture, most clearly when the end moves and the dots stay put. Nothing is scored or held back for a right answer, and each name arrives after the thing it names.
+**As a learner:** kept: the gate sways, one short line says to drag it, and the aha is visible without reading: dots fill up to the gate and never land on it. Each wrong idea in the brief is contradicted by the picture, most clearly when the end moves and the dots stay put. Nothing is scored or held back for a right answer, and each name arrives after the thing it names.
 
-**Embedded:** Tested with the standard `div` and script, with text above and below, at 1,100 and 390 pixels wide, on light and dark pages. The frame fitted, grew when controls and names appeared, and moved the text below. It matched the page each time, including a light page on a device set to dark.
+**Embedded:** Tested again in a light page at 1,100 pixels wide and a dark page at 390, using the standard embed script. The frame fitted, grew when new things appeared, moved the text below, and matched the page. A light page on a device set to dark was checked in the second review.
 
-**Events:** off. None were sent while the page was used inside the test page.
+**Events:** off. None reached the web page.
 
-## Problems from the first review
+## Problems from the second review
 
-Each was tried again. "Confirmed fixed" means it no longer happens.
+Each was tried again the way it was found. "Confirmed fixed" means it no longer happens.
 
-| Earlier problem | Now |
+| Problem | Now |
 | --- | --- |
-| The gate does not follow a finger | Confirmed fixed, with simulated touch |
-| The gate covers the first dot when they meet | Confirmed fixed, by touch and mouse |
-| New numbers and names are not announced | Fixed when they open one at a time. Not fixed for Show everything |
-| Runs still to come are almost invisible | Confirmed fixed |
-| Back and Forward lose the keyboard focus | Confirmed fixed |
-| On a phone, less and more cover the values, and the ring touches a number | Confirmed fixed |
-| Pressing Back first hides "Drag the gate." | Confirmed fixed |
-| The drawing drops 66 pixels during a drag | Confirmed fixed on a laptop. Small shifts of 4 to 8 pixels remain |
-| The focus outline cuts through the label above | Confirmed fixed |
-| A dot looks pressable but is not | Confirmed fixed |
-| A dark box on a light web page | Confirmed fixed |
+| Show everything is silent for screen readers | Confirmed fixed, also when pressed straight after another change |
+| The numbers are narrower to tap on a phone than the brief promises | Confirmed fixed. They are drawn as before, but answer a finger across about 44 pixels, and do not overlap |
+| Pointing at the first dot does not light up its value | Confirmed fixed. Dragging that dot still works |
+| The drawing shifts by 4 to 8 pixels as the values change | Confirmed fixed for values, at 320, 375 and 1,100 pixels wide. The shift for the error is listed above |
 
-No new problem was traced to the fixes. Show everything was already silent, and the ring already blocked pointing at the first dot, in the earlier version. The first review did not list either.
+The 11 problems from the first review stay fixed. Two were only partly fixed at the second review, and both are in the list above. No new problem was traced to the fixes.
 
 ## Still needs a person
 
+- [ ] The designer accepts or declines the arrow in row 13
 - [ ] The designer approves the brief, which is still a draft
 - [ ] Someone who knows the subject confirms the rules and wording
 - [ ] Use it with a real screen reader (NVDA, JAWS, VoiceOver or TalkBack)
