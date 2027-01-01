@@ -49,7 +49,7 @@ It checks against WCAG 2.2 AA. Scans find only some accessibility problems, so e
 In Claude Code, with access to this repository:
 
 ```
-/plugin marketplace add shane-white/explorables
+/plugin marketplace add shane-white/explorables-skills
 /plugin install explorables@explorables
 ```
 
