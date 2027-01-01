@@ -35,19 +35,39 @@ async function inspect(mode, wide) {
       return send({ report: document.getElementById("check-report")?.textContent ?? "" });
     }
     await wait(500);
-    if (mode === "focus") {
-      /* Press every button until it goes or switches off. The keyboard's place must survive. */
-      const tried = new Set();
-      for (let round = 0; round < 40; round++) {
-        const b = [...document.querySelectorAll("button")].find(x => !tried.has(x) && !x.closest(".steps") && !x.disabled && x.getAttribute("aria-disabled") !== "true" && x.checkVisibility());
-        if (!b) break;
-        tried.add(b);
-        const name = (b.id ? "#" + b.id : "button") + ` "${(b.getAttribute("aria-label") || b.textContent).trim().slice(0, 40)}"`;
-        b.focus();
-        for (let i = 0; i < 40 && document.activeElement === b && b.getAttribute("aria-disabled") !== "true"; i++) { b.click(); await wait(20); }
-        await wait(500);
-        if (document.activeElement === document.body || document.activeElement?.disabled) add("fail", "keyboard", `Pressing ${name} loses the keyboard's place, because it disappears or is disabled. Use the kit's setOff, or move the focus`);
+    if (mode === "press" || mode === "pressnarrow") {
+      /* From every scene, press every button until it goes or switches off, and take every slider to its ends.
+         The keyboard's place must survive, new controls must be announced, and nothing may become wider than the screen. */
+      const said = () => document.querySelector("[aria-live], [role=status]")?.textContent ?? "";
+      const controls = () => [...document.querySelectorAll("button, input, select, [role=slider]")].filter(x => !x.closest(".steps") && !x.disabled && x.checkVisibility());
+      let worst = { over: 1 };
+      const measure = (scene, doing) => { const over = document.documentElement.scrollWidth - innerWidth; if (over > worst.over) worst = { over, scene, doing }; };
+      for (const [scene, go] of [["opening view", null], ...Object.entries(typeof SCENES === "object" && SCENES ? SCENES : {})]) {
+        if (go) { await go(); await wait(600); }
+        measure(scene, "shown");
+        const tried = new Set();
+        for (let round = 0; round < 40; round++) {
+          const b = controls().find(x => x.localName === "button" && !tried.has(x) && x.getAttribute("aria-disabled") !== "true");
+          if (!b) break;
+          tried.add(b);
+          const name = (b.id ? "#" + b.id : "button") + ` "${(b.getAttribute("aria-label") || b.textContent).trim().slice(0, 40)}"`;
+          const had = new Set(controls()), heard = said();
+          b.focus();
+          /* A control that arrives after the learner's place is met next. One that arrives before it has to be announced. */
+          const unheard = () => { const at = document.activeElement, fresh = controls().filter(x => !had.has(x) && x !== at && at.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_PRECEDING);
+            if (fresh.length && said() === heard) add("fail", "screen reader", `Pressing ${name} brings in ${fresh.slice(0, 3).map(x => x.id ? "#" + x.id : x.localName).join(", ")} earlier in the page, without announcing it. Use the kit's alsoSay`); };
+          b.click(); await wait(600); unheard(); measure(scene, "pressing " + name);
+          for (let i = 1; i < 40 && document.activeElement === b && b.getAttribute("aria-disabled") !== "true"; i++) { b.click(); await wait(20); measure(scene, "pressing " + name); }
+          await wait(600);
+          measure(scene, "pressing " + name);
+          if (document.activeElement === document.body || document.activeElement?.disabled) add("fail", "keyboard", `Pressing ${name} loses the keyboard's place, because it disappears or is disabled. Use the kit's setOff, or move the focus`);
+        }
+        for (const el of controls().filter(x => x.matches("[role=slider]"))) for (const key of ["Home", "End"]) {
+          el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })); await wait(30); measure(scene, `taking ${el.id ? "#" + el.id : "a slider"} to one end`);
+        }
+        await wait(600);
       }
+      if (worst.over > 1) add("fail", worst.scene, `The page becomes ${worst.over} pixels wider than a ${wide} pixel screen when ${worst.doing}`);
       return send({});
     }
     const all = sel => [...document.querySelectorAll(sel)];
@@ -119,11 +139,22 @@ async function inspect(mode, wide) {
       for (const v of result.incomplete) add("person", scene, `${v.help} (${v.id}): the scanner could not decide, for example at ${v.nodes[0].target.join(" ")}`);
 
       faded(scene);
+      /* Plain shapes that make up a control, such as the track of a slider. */
+      const bare = page();
+      for (const el of all("[role=slider] *, .grab *").filter(e => visible(e) && !e.ownerSVGElement && !e.textContent.trim())) {
+        const c = rgba(getComputedStyle(el).backgroundColor), k = ratio(shine(c.slice(0, 3)), shine(bare.slice(0, 3)));
+        if (c[3] > 250 && k < 3) add("person", scene, `Part of ${call(el.closest("[role=slider], .grab"))} is faint: ${el.className ? "." + String(el.className).trim().split(/\s+/).join(".") : el.localName} has contrast ${k.toFixed(1)}. If it shows a learner where they are or what they can do, it needs 3`);
+      }
       const over = document.documentElement.scrollWidth - innerWidth;
       if (over > 1) add("fail", scene, `The page scrolls sideways by ${over} pixels at ${wide} pixels wide`);
       for (const el of all("button, a[href], input, select, [role=slider], [tabindex='0']").filter(visible)) {
-        const r = el.getBoundingClientRect();
-        if (Math.min(r.width, r.height) < 43.5) add("note", scene, `${call(el)} is ${Math.round(r.width)} by ${Math.round(r.height)} pixels. 44 is easier to tap`);
+        let r = el.getBoundingClientRect();
+        if (Math.min(r.width, r.height) >= 43.5) continue;
+        if (r.top < 22 || r.bottom > innerHeight - 22) { el.scrollIntoView({ block: "center" }); r = el.getBoundingClientRect(); }
+        /* The area that answers may be larger than what is drawn. */
+        const x = r.x + r.width / 2, y = r.y + r.height / 2;
+        if ([[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].every(([dx, dy]) => { const hit = document.elementFromPoint(x + dx, y + dy); return hit && el.contains(hit); })) continue;
+        add("note", scene, `${call(el)} is ${Math.round(r.width)} by ${Math.round(r.height)} pixels. 44 is easier to tap`);
       }
       const small = all("svg text").filter(visible).map(t => parseFloat(getComputedStyle(t).fontSize) * (t.getScreenCTM()?.a ?? 1)).filter(s => s < 12);
       if (small.length) add("note", scene, `${small.length} labels in the drawing are under 12 pixels tall, the smallest ${Math.min(...small).toFixed(1)}`);
@@ -192,7 +223,7 @@ async function inspect(mode, wide) {
 const html = readFileSync(page, "utf8");
 const axe = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../assets/axe.min.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 const work = mkdtempSync(join(tmpdir(), "explorable-scan-"));
-const runs = [["light", 1100, "?theme=light"], ["dark", 1100, "?theme=dark"], ["narrow", 320, "?theme=light"], ["focus", 1100, "?theme=light"], ["checks", 1100, "#check"]];
+const runs = [["light", 1100, "?theme=light"], ["dark", 1100, "?theme=dark"], ["narrow", 320, "?theme=light"], ["press", 1100, "?theme=light"], ["pressnarrow", 320, "?theme=light"], ["checks", 1100, "#check"]];
 try {
   const probe = `<script>${axe}</script><script>{const q=window.name.split(" ");(${inspect})(q[0],Number(q[1]));}</script>`;
   const cut = html.lastIndexOf("</body>");
@@ -219,7 +250,7 @@ try {
   if (!raw) stop("the browser gave no result. " + (ran.error?.message ?? "The page may have stopped with a script error."));
   const results = JSON.parse(decodeURIComponent(raw));
 
-  const merged = new Map(), names = { light: "light", dark: "dark", narrow: "320 pixels wide", focus: "light" };
+  const merged = new Map(), names = { light: "light", dark: "dark", narrow: "320 pixels wide", press: "pressing everything", pressnarrow: "pressing everything at 320 pixels wide" };
   for (const r of results) for (const f of r.found) {
     const k = f.level + (f.level === "person" ? f.what.split(": the scanner")[0] : f.what), m = merged.get(k) ?? { ...f, in: new Set() };
     m.in.add(`${names[r.mode] ?? r.mode}, ${f.where}`); merged.set(k, m);
@@ -239,7 +270,7 @@ try {
     `- Looked at: ${(results.find(r => r.scenes)?.scenes ?? []).join(", ") || "nothing"}; in light, dark and at 320 pixels wide`,
     `- Kit version: ${html.match(/<script id="kit" data-version="(\d+)"/)?.[1] ?? "1, or not built from the starter"}`,
     `- Loads or sends over the network: ${outside.length ? outside.join(", ") : "nothing found"}`,
-    `- Scanner: axe-core ${axe.match(/axe v([\d.]+)/)?.[1] ?? ""}, WCAG 2.2 A and AA rules, plus checks for dragging, touch, keys, focus, faded parts and colours`, "",
+    `- Scanner: axe-core ${axe.match(/axe v([\d.]+)/)?.[1] ?? ""}, WCAG 2.2 A and AA rules, plus checks for dragging, touch, keys, focus, announcements, width while pressing, faint parts and colours`, "",
     ...(broken.length ? [section("The scan itself broke", broken, "")] : []),
     section("Problems", fails, "None."),
     section("For a person to look at", of("person"), "None."),

@@ -15,6 +15,6 @@ If you have a browser tool that can run script in a page, do this instead of `sc
 5. For every element with `role="slider"`: arrow keys change it, and tapping it shows less and more buttons that work and cover nothing, or its `data-tap` names controls that do the same.
 6. For every element with the class `grab`: its `data-tap` names a control that does the same. `getComputedStyle(...).touchAction` is not `auto` on it, or on the whole drawing if it is a shape in one.
 7. Work out the contrast of `--ink`, `--soft`, `--focus` and the idea colours against `--bg` in both themes. Text needs 4.5 and shapes need 3. Include colours the page named itself, and multiply in the `opacity` of anything faded.
-8. Press every button until it disappears or switches off. `document.activeElement` must not become the `body`, or a disabled button.
+8. Press every button until it disappears or switches off. `document.activeElement` must not become the `body`, or a disabled button. Anything it brings in earlier in the page must be announced. Watch `scrollWidth` at 320 pixels while you do this.
 
 In the report, say the scan was done by hand, and list anything you skipped as not checked.

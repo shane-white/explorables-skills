@@ -39,8 +39,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .45; cursor: default; }
 button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.scrub { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
+.scrub { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
   border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* Where a small screen needs narrower numbers, the area that answers a finger stays 44 pixels wide. */
+.scrub:not(.locked)::before { content: ""; position: absolute; inset: 0 min(0px, (100% - 44px) / 2); }
 .scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
 .steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
 .steps-home { display: inline-flex; align-items: center; min-width: 102px; min-height: 54px; vertical-align: middle; }
@@ -70,7 +72,7 @@ svg { overflow: visible; }
 #end, #end-tag, .c-end { color: var(--b); }
 #step, #step-tag, .c-step { color: var(--c); }
 .top { padding-top: 20px; }
-#readout { margin: 0; min-height: 3em; }
+#readout { margin: 0; min-height: calc(3em + 4px); }      /* 4 pixels for the outline round a value */
 #readout .value { display: inline-block; min-width: 1.6em; text-align: center; border-radius: 6px; border: 2px solid transparent; }
 #readout .value.on { border-color: var(--ink); font-weight: 700; }
 #error { min-height: 3.2em; margin: 0; }
@@ -100,7 +102,7 @@ svg { overflow: visible; }
 #try { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 6px; }
 #try ul { padding-left: 1.2em; margin: 6px 0; }
 #try li { margin: 4px 0; }
-@media (max-width: 560px) { #readout { min-height: 4.5em; } #stage { margin-bottom: 10px; } .tick { transform: translateY(4px); } .code { font-size: 20px; } .code .scrub { min-width: 40px; } .tick { font-size: 26px; } }
+@media (max-width: 560px) { #readout { min-height: calc(4.5em + 8px); } #stage { margin-bottom: 10px; } .tick { transform: translateY(4px); } .code { font-size: 20px; } .code .scrub { min-width: 40px; } .tick { font-size: 26px; } }
 @media (max-width: 400px) { .code { font-size: 15px; } .code .scrub { min-width: 34px; } .tick { font-size: 34px; transform: translateY(12px); } }
 </style>
 </head>
@@ -172,7 +174,7 @@ if (typeof module !== "undefined") module.exports = { START, RANGE, model };
 const EVENTS = null;
 </script>
 
-<script id="kit" data-version="3">
+<script id="kit" data-version="4">
 /* ===== KIT: keep. Each function is described in references/patterns.md ===== */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -336,11 +338,17 @@ function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text
 /* Says something to screen readers. Call it from onSettle, never on every change. news lists what has just arrived,
    such as a new control or a name. Saying the same message again with no news keeps the last news from being cut off. */
 let lastSaid = "";
+const waiting = [];
+/* Adds a sentence to the next announcement, for something a button brings in. Call it just before store.set. */
+function alsoSay(text) { if (!waiting.includes(text)) waiting.push(text); }
 function announce(message, news = []) {
+  news = [...waiting.splice(0), ...news];
   if (message === lastSaid && !news.length) return;
   lastSaid = message;
   $("#live").textContent = [message, ...news].join(" ");
 }
+/* Says something at once, when nothing in the state has changed, such as a piece being picked up. */
+function sayNow(message) { lastSaid = message; $("#live").textContent = message; }
 
 /* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
 function seeded(seed) {
@@ -510,11 +518,14 @@ dragAlong($("#start-handle"), "start");
 $("#back").onclick = () => { const { walk } = store.get(), n = model(store.get()).runs.length; store.set({ walk: walk === null ? n - 1 : walk - 1, changed: true }); };
 $("#forward").onclick = () => { const { walk } = store.get(), n = model(store.get()).runs.length; store.set({ walk: walk === n - 1 ? null : walk + 1 }); };
 $("#reset").onclick = () => { before = { ...START }; store.set({ ...START, walk: null, stopped: false, changed: false, moved: false }); $("#end").focus(); };
-$("#all").onclick = () => { store.set({ stepOpen: true, startOpen: true }); $("#step").focus(); };
+$("#all").onclick = () => {
+  for (const k in ARRIVED) if (!store.get()[k]) alsoSay(ARRIVED[k]);
+  store.set({ stepOpen: true, startOpen: true }); $("#step").focus();
+};
 
 /* Pointing at a dot, or at its value, lights up the other one. */
-for (const box of [$("#dots"), $("#readout")]) for (const type of ["pointerover", "pointerout"])
-  box.addEventListener(type, e => { const run = e.target.dataset?.run;
+for (const box of [$("#dots"), $("#readout"), $("#start-handle")]) for (const type of ["pointerover", "pointerout"])
+  box.addEventListener(type, e => { const run = box.id === "start-handle" ? "0" : e.target.dataset?.run;      /* the handle lies over the first dot */
     if (run !== undefined) for (const el of $$(`[data-run="${run}"]`)) el.classList.toggle("on", type === "pointerover" || Number(run) === store.get().walk); });
 
 /* Keep the drag areas at least 44 pixels across on small screens. */
@@ -577,6 +588,12 @@ if (location.hash === "#check") {
     ["The first dot is in front of the gate", () => { range(5, 5, 1); $("#stage").scrollIntoView(); const r = $("#start-handle .ring").getBoundingClientRect();
       same(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest(".grab").id, "start-handle", "picked up at the dot"); }],
     ["Screen reader: arrivals are announced", async () => { user.key($("#end"), "ArrowRight"); await user.pause(1000); says("#live", "You can now change the third number"); says("#live", "This is the loop's end."); }],
+    ["Numbers answer a finger across 44 pixels, even when drawn narrower", () => { const el = $("#end"); el.style.minWidth = el.style.width = "34px"; scrollTo(0, 0); const r = el.getBoundingClientRect();
+      const hit = dx => document.elementFromPoint(r.x + r.width / 2 + dx, r.y + r.height / 2) === el, all = [hit(-21), hit(21)]; el.style.minWidth = el.style.width = ""; same([Math.round(r.width), ...all], [34, true, true], "answers"); }],
+    ["Pointing at the first dot lights up its value, under its handle too", () => { user.press($("#all")); const go = type => $("#start-handle .hit").dispatchEvent(new PointerEvent(type, { bubbles: true }));
+      go("pointerover"); same($$("#readout .on").map(e => e.textContent), ["0"], "lit"); go("pointerout"); same($$("#readout .on").length, 0, "lit afterwards"); }],
+    ["Screen reader: Show everything says what it opened", async () => { user.press($("#all")); await user.pause(1000); says("#live", "You can now change the first number"); says("#live", "You can now change the third number"); }],
+    ["The drawing stays put when a loop has no values", () => { const top = () => $("#stage").getBoundingClientRect().top + scrollY, was = top(); range(5, 2, 1); same(Math.abs(top() - was) < 1, true, "same place"); }],
     ["Touch areas are at least 44 pixels", () => { range(0, 5, 1); for (const el of [$("#gate .hit"), $("#start-handle .hit")]) { const r = el.getBoundingClientRect(); same(Math.min(r.width, r.height) >= 43.9, true, "big enough"); } }],
     ["Screen reader wording", async () => { user.key($("#end"), "ArrowRight"); await user.pause(); says("#live", "range 0, 6, 1. Ran 6 times: 0, 1, 2, 3, 4, 5."); }],
   ], () => { before = { ...START }; store.set({ ...START, ...LOCKED }); });

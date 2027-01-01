@@ -39,8 +39,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .45; cursor: default; }
 button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.scrub { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
+.scrub { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
   border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* Where a small screen needs narrower numbers, the area that answers a finger stays 44 pixels wide. */
+.scrub:not(.locked)::before { content: ""; position: absolute; inset: 0 min(0px, (100% - 44px) / 2); }
 .scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
 .steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
 .steps-home { display: inline-flex; align-items: center; min-width: 102px; min-height: 54px; vertical-align: middle; }
@@ -93,7 +95,7 @@ if (typeof module !== "undefined") module.exports = { START, model };
 const EVENTS = null;
 </script>
 
-<script id="kit" data-version="3">
+<script id="kit" data-version="4">
 /* ===== KIT: keep. Each function is described in references/patterns.md ===== */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -257,11 +259,17 @@ function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text
 /* Says something to screen readers. Call it from onSettle, never on every change. news lists what has just arrived,
    such as a new control or a name. Saying the same message again with no news keeps the last news from being cut off. */
 let lastSaid = "";
+const waiting = [];
+/* Adds a sentence to the next announcement, for something a button brings in. Call it just before store.set. */
+function alsoSay(text) { if (!waiting.includes(text)) waiting.push(text); }
 function announce(message, news = []) {
+  news = [...waiting.splice(0), ...news];
   if (message === lastSaid && !news.length) return;
   lastSaid = message;
   $("#live").textContent = [message, ...news].join(" ");
 }
+/* Says something at once, when nothing in the state has changed, such as a piece being picked up. */
+function sayNow(message) { lastSaid = message; $("#live").textContent = message; }
 
 /* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
 function seeded(seed) {
@@ -331,7 +339,7 @@ function render(s) {
   $("#reset").hidden = s.count === START.count;
 }
 function settled(s) { announce(`${s.count} dots`); }
-$("#reset").onclick = () => store.set(START);
+$("#reset").onclick = () => { store.set(START); $("#count").focus(); };      /* it hides itself, so move the focus */
 render(store.get());
 </script>
 

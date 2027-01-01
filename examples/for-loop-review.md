@@ -9,16 +9,18 @@ The page is close. One access check fails, and two small differences from the br
 
 There is no project profile, so this assumes the learners in the brief (new to loops, on a laptop or tablet), the standard embed code and no events. The reviewer did not build the page. The brief, the earlier report and the history stayed closed until the page had been used and these findings written down.
 
+**Since this review:** every problem in the table below was fixed on 1 January 2027 by the builder, who scanned the page again and used it with simulated touch and keys (kit version 4). Everything after the problems table describes the page as it was before. The verdict stays Not ready until someone who did not fix it confirms the fixes.
+
 ## Problems
 
 In the order learners would feel them. The first stops the page being ready. The next two do as well, unless the designer accepts them.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| Access: someone using a screen reader presses "Show everything" and is not told what it did. They land on the third number. The first number has also opened, but it is behind them, and nothing says so. Opening the numbers by using the page does announce each one | Announce it when the button is pressed, such as "You can now change all three numbers" | open |
-| On a phone, the three numbers in the code are narrower to tap than the brief promises: 34 pixels wide on screens up to 400 pixels, and 40 up to 560. The brief says at least 44. They still meet WCAG 2.2 AA, which asks for 24, and the less and more buttons are full size | Widen the tap area without widening the code, or have the designer accept it, since the brief's learners use a laptop or tablet | open |
-| Once the first number can be changed, pointing at the first dot no longer lights up its value, because the green ring lies over the dot. Every other dot works. The brief says pointing at a dot highlights its value | Pass pointing on the ring through to the dot beneath | open |
-| The drawing still moves a little as the values change: up 4 pixels when a loop has no values, and down 8 on the narrowest phones when the values take two lines. This does not stop the page being ready | Reserve slightly more height for the values | open |
+| Access: someone using a screen reader presses "Show everything" and is not told what it did. They land on the third number. The first number has also opened, but it is behind them, and nothing says so. Opening the numbers by using the page does announce each one | Announce it when the button is pressed, such as "You can now change all three numbers" | fixed, not confirmed |
+| On a phone, the three numbers in the code are narrower to tap than the brief promises: 34 pixels wide on screens up to 400 pixels, and 40 up to 560. The brief says at least 44. They still meet WCAG 2.2 AA, which asks for 24, and the less and more buttons are full size | Widen the tap area without widening the code, or have the designer accept it, since the brief's learners use a laptop or tablet | fixed, not confirmed |
+| Once the first number can be changed, pointing at the first dot no longer lights up its value, because the green ring lies over the dot. Every other dot works. The brief says pointing at a dot highlights its value | Pass pointing on the ring through to the dot beneath | fixed, not confirmed |
+| The drawing still moves a little as the values change: up 4 pixels when a loop has no values, and down 8 on the narrowest phones when the values take two lines. This does not stop the page being ready | Reserve slightly more height for the values | fixed, not confirmed |
 
 ## What the scan found
 

@@ -9,18 +9,20 @@ The page does what the brief asks, but three access checks fail: fitting on a ph
 
 There is no project profile, so this assumes the high schoolers in the brief on a laptop or tablet, the standard embed code and no events. The reviewer did not build the page. The brief, the earlier report and the history stayed closed until the page had been used and these findings written down.
 
+**Since this review:** every problem in the table below was fixed on 1 January 2027 by the builder, who scanned the page again and used it with simulated touch and keys (kit version 4). Everything after the problems table describes the page as it was before. The verdict stays Not ready until someone who did not fix it confirms the fixes.
+
 ## Problems
 
 In the order learners would feel them. Those marked "access" stop the page being ready.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| Access: on a phone, the "paused here" list runs off the right of the screen while walking. At 320 pixels wide it cuts off the last of six waiting calls, which is exactly what one invitation asks learners to find. With the stop line crossed out, it also runs off at 375 pixels, and at 390 once embedded. The page becomes wider than the screen, by up to 59 pixels | Let the list wrap onto a second line, or put it on its own line on small screens | open |
-| Access: after picking up a print line that is below the call, pressing Tab skips the new "Put here" button above it, because that button comes earlier. The message says only "Choose where to put it", not where the places are. Up and Down still work | Name the free places in the message, such as "You can put it above the call" | open |
-| Access: someone using a screen reader presses "Show everything" and is not told what it did. They land on the starting number. The stop line has also opened, but it is behind them, and nothing says so | Announce it when the button is pressed, such as "You can now change the starting number, use a spare print line and cross out the stop line" | open |
-| Access: the track and ticks that the round marker slides along are too faint for some learners: 1.7 in light and 2.1 in dark, when shapes that carry meaning need 3. They show how far through the run the learner is. The marker itself is clear, and Back and Forward do the same job | Draw the track and ticks in the darker grey already used for quiet text | open |
-| On the narrowest phones, walking with nothing printed shows "printed thing printed", because the chart scrolls and the row's label covers the start of "Nothing printed" | Keep those words still while the chart scrolls | open |
-| On a narrow phone, a finished long run shows its beginning, so the last printed numbers start off screen. A shadow and a scroll bar do show there is more. This does not stop the page being ready | After a change, scroll to the last number printed | open |
+| Access: on a phone, the "paused here" list runs off the right of the screen while walking. At 320 pixels wide it cuts off the last of six waiting calls, which is exactly what one invitation asks learners to find. With the stop line crossed out, it also runs off at 375 pixels, and at 390 once embedded. The page becomes wider than the screen, by up to 59 pixels | Let the list wrap onto a second line, or put it on its own line on small screens | fixed, not confirmed |
+| Access: after picking up a print line that is below the call, pressing Tab skips the new "Put here" button above it, because that button comes earlier. The message says only "Choose where to put it", not where the places are. Up and Down still work | Name the free places in the message, such as "You can put it above the call" | fixed, not confirmed |
+| Access: someone using a screen reader presses "Show everything" and is not told what it did. They land on the starting number. The stop line has also opened, but it is behind them, and nothing says so | Announce it when the button is pressed, such as "You can now change the starting number, use a spare print line and cross out the stop line" | fixed, not confirmed |
+| Access: the track and ticks that the round marker slides along are too faint for some learners: 1.7 in light and 2.1 in dark, when shapes that carry meaning need 3. They show how far through the run the learner is. The marker itself is clear, and Back and Forward do the same job | Draw the track and ticks in the darker grey already used for quiet text | fixed, not confirmed |
+| On the narrowest phones, walking with nothing printed shows "printed thing printed", because the chart scrolls and the row's label covers the start of "Nothing printed" | Keep those words still while the chart scrolls | fixed, not confirmed |
+| On a narrow phone, a finished long run shows its beginning, so the last printed numbers start off screen. A shadow and a scroll bar do show there is more. This does not stop the page being ready | After a change, scroll to the last number printed | fixed, not confirmed |
 
 ## What the scan found
 

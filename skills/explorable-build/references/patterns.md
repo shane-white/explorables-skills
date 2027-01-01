@@ -101,6 +101,10 @@ An empty result still needs something on screen that says "nothing happened, and
 - A part of the page that scrolls sideways needs `tabindex="0"` and a name while it scrolls, so keys can reach it.
 - At 320 pixels wide nothing may make the page scroll sideways, and labels in drawings should be at least 12 pixels tall on screen.
 - Call `announce` from `settled` with the result in words, not the picture ("Ran 3 times: 0, 2, 4"). Pass whatever has just arrived as a second argument, so new controls and names are not silent: `announce(result, ["You can now change the first number."])`.
+- A button that opens controls, such as "Show everything", calls `alsoSay("You can now change the first number.")` just before `store.set`, for each one it opens. Use `sayNow` for something that happens without changing the state, such as a piece being picked up, and name the places it can go.
+- Text that grows, such as a list of what is waiting, needs room to wrap on a phone. Try the longest it can get.
+- Lines and marks that show where a control can go, such as the track of a slider, need a contrast of 3. Use `--soft`, not `--line`.
+- If a handle lies over something that lights up when pointed at, make the handle light it up too.
 - Mark the drawing `aria-hidden="true"` only when the text beside it says the same thing.
 - When a button hides itself after being pressed, move the focus somewhere sensible.
 - Leave the outline on focused controls visible.

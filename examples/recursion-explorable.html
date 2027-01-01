@@ -39,8 +39,10 @@ button:disabled, button[aria-disabled="true"] { opacity: .45; cursor: default; }
 button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-.scrub { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
+.scrub { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
   border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+/* Where a small screen needs narrower numbers, the area that answers a finger stays 44 pixels wide. */
+.scrub:not(.locked)::before { content: ""; position: absolute; inset: 0 min(0px, (100% - 44px) / 2); }
 .scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
 .steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
 .steps-home { display: inline-flex; align-items: center; min-width: 102px; min-height: 54px; vertical-align: middle; }
@@ -131,8 +133,8 @@ code, .mono { font-family: var(--mono); }
 .quiet { font-size: 14px; fill: var(--soft); }
 .walk { margin-top: 2px; }
 #marker { position: relative; flex: 1 1 200px; min-height: 44px; cursor: pointer; touch-action: none; border-radius: 8px; }
-#marker .track { position: absolute; left: 14px; right: 14px; top: 50%; height: 4px; margin-top: -2px; background: var(--line); border-radius: 2px; }
-#marker .tick { position: absolute; top: 50%; width: 2px; height: 10px; margin: -5px 0 0 -1px; background: var(--line); }
+#marker .track { position: absolute; left: 14px; right: 14px; top: 50%; height: 4px; margin-top: -2px; background: var(--soft); border-radius: 2px; }
+#marker .tick { position: absolute; top: 50%; width: 2px; height: 10px; margin: -5px 0 0 -1px; background: var(--soft); }
 #marker .thumb { position: absolute; top: 50%; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: var(--ink); }
 #names { list-style: none; padding: 0; margin: 12px 0 0; }
 #names li { margin: 4px 0; }
@@ -140,7 +142,7 @@ code, .mono { font-family: var(--mono); }
 #try ul { padding-left: 1.2em; margin: 6px 0; }
 #try li { margin: 4px 0; }
 .walk { margin-bottom: 10px; }
-@media (max-width: 560px) { .code, .tile { font-size: 17px; } .side { padding-top: 0; } }
+@media (max-width: 560px) { .code, .tile { font-size: 17px; } .code { width: 100%; } .code .line[data-line="call"] { min-height: 40px; } #paused { flex: 1 1 0; min-width: 0; white-space: normal; } .side { padding-top: 0; } }
 </style>
 </head>
 <body>
@@ -268,7 +270,7 @@ if (typeof module !== "undefined") module.exports = { START, DRAWN, ERROR, slots
 const EVENTS = null;
 </script>
 
-<script id="kit" data-version="3">
+<script id="kit" data-version="4">
 /* ===== KIT: keep. Each function is described in references/patterns.md ===== */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -432,11 +434,17 @@ function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text
 /* Says something to screen readers. Call it from onSettle, never on every change. news lists what has just arrived,
    such as a new control or a name. Saying the same message again with no news keeps the last news from being cut off. */
 let lastSaid = "";
+const waiting = [];
+/* Adds a sentence to the next announcement, for something a button brings in. Call it just before store.set. */
+function alsoSay(text) { if (!waiting.includes(text)) waiting.push(text); }
 function announce(message, news = []) {
+  news = [...waiting.splice(0), ...news];
   if (message === lastSaid && !news.length) return;
   lastSaid = message;
   $("#live").textContent = [message, ...news].join(" ");
 }
+/* Says something at once, when nothing in the state has changed, such as a piece being picked up. */
+function sayNow(message) { lastSaid = message; $("#live").textContent = message; }
 
 /* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
 function seeded(seed) {
@@ -630,12 +638,13 @@ function drawChart(s, m, w, walking) {
   wrap.tabIndex = W > room ? 0 : -1;                              /* reachable by keyboard only when it scrolls */
   const edge = (a, b, y, close) => `M${b} ${y}H${a}V${y + BH}H${b}` + (close ? "Z" : "");
 
+  let pinned = `<rect class="pin" width="${G - 2}" height="${H}"/><text class="quiet" x="${G - 8}" y="${outY + 5}" text-anchor="end">printed</text>`;      /* stays put while the chart scrolls */
   let under = `<text class="quiet" x="${X(cols)}" y="${TOP - 8}" text-anchor="end">time \u2192</text>`;
   if (walking) under += `<rect class="band" x="${X(sc)}" y="${TOP - 4}" width="${cw}" height="${outY + 20 - TOP}"/>`;
-  if (!m.prints.length) under += `<text id="none" class="quiet" x="${X(0) + 4}" y="${outY + 5}">Nothing printed</text>`;
+  if (!m.prints.length) pinned += `<text id="none" class="quiet" x="${X(0) + 4}" y="${outY + 5}">Nothing printed</text>`;
   $("#under").innerHTML = under;
 
-  let bars = "", pinned = `<rect class="pin" width="${G - 2}" height="${H}"/><text class="quiet" x="${G - 8}" y="${outY + 5}" text-anchor="end">printed</text>`;
+  let bars = "";
   m.calls.forEach((c, d) => {
     const y = TOP + d * RH, x1 = X(col(c.start)) + 1, closed = c.end !== null;
     const x2 = closed ? X(col(c.end) + 1) - 1 : X(col(err));
@@ -680,6 +689,7 @@ function drawChart(s, m, w, walking) {
   /* Printed numbers are kept from one drawing to the next, so a dot can slide along its bar when a print line moves. */
   const box = $("#prints"), key = JSON.stringify([s.n, s.stop]), tiles = JSON.stringify([s.main, s.spare]);
   box.classList.toggle("slide", !!before && before.key === key && before.tiles !== tiles && !calm());
+  const changed = !before || before.key !== key || before.tiles !== tiles;
   before = { key, tiles };
   const keep = new Set();
   for (const p of m.prints) {
@@ -703,9 +713,11 @@ function drawChart(s, m, w, walking) {
   }
   for (const g of [...box.children]) if (!keep.has(g.dataset.id)) g.remove();
   if (walking && W > room) wrap.scrollLeft = X(sc) + cw / 2 - (room + G) / 2;     /* keep the moment being shown in view */
+  else if (!walking && changed) wrap.scrollLeft = X(s.stop ? (m.prints.length ? m.prints.at(-1).i + 1 : 0) : cols) + 12 - room;     /* a finished run shows the last thing printed */
   pin();
 }
 
+const pickedUp = () => `Picked up. You can now put it ${Object.keys(PUT).filter(p => !PUT[p].hidden).map(p => WHERE[p]).join(", or ")}.`;
 const ARRIVED = { start: "You can now change the starting number.", spare: "There is now a spare print line.", stop: "You can now cross out the stop line." };
 /* Runs when the learner pauses. New controls and names wait until they also let go, so nothing moves under a drag. */
 function settled(s) {
@@ -723,6 +735,7 @@ function settled(s) {
     for (const k in open) if (open[k] && !s.open[k]) news.push(ARRIVED[k]);
     for (const k in named) if (named[k] && !s.named[k]) news.push($("#name-" + k).textContent);
   }
+  if (selected) news.push(pickedUp());      /* picked up before this was said */
   announce(walking ? momentWords(m, w) : summary(s, m), news);
   if (Object.keys(patch).length) store.set(patch);
 }
@@ -790,7 +803,7 @@ for (const t of ["main", "spare"]) {
     if (performance.now() - draggedAt < 400) return;
     selected = selected === t ? null : t;
     render(store.get());
-    if (selected) announce("Picked up. Choose where to put it.");
+    if (selected) sayNow(pickedUp());
   });
   el.addEventListener("keydown", e => {
     if (e.key === "Escape" && selected) { selected = null; render(store.get()); return; }
@@ -816,7 +829,10 @@ $("#reset").onclick = () => {
   store.set({ ...START, walk: null, deep: false, changed: false, moved: false, used: s.used });
   TILE.main.focus();
 };
-$("#all").onclick = () => { store.set({ open: { start: true, spare: true, stop: true } }); $("#start").focus(); };
+$("#all").onclick = () => {
+  for (const k in ARRIVED) if (!store.get().open[k]) alsoSay(ARRIVED[k]);
+  store.set({ open: { start: true, spare: true, stop: true } }); $("#start").focus();
+};
 addEventListener("resize", () => render(store.get()));
 render(store.get());
 </script>
@@ -828,6 +844,7 @@ const SCENES = {
   "everything open, all names": () => store.set({ open: { start: true, spare: true, stop: true }, n: 6, spare: "below", named: { recursion: true, stack: true, base: true } }),
   "a tile picked up by pressing": () => user.press(TILE.main),
   "walking, part way": async () => { user.press(TILE.main); setWalk(5); },
+  "walking, most calls waiting": () => { store.set({ n: 6 }); setWalk(indexOf(run(store.get()), "start", 0)); },
   "the error": () => store.set({ stop: false }),
 };
 if (location.hash === "#check") {
@@ -993,7 +1010,7 @@ if (location.hash === "#check") {
     ["Screen reader: arrivals are announced", async () => { dragTo("main", "below"); await user.pause(1000);
       says("#live", "You can now change the starting number."); says("#live", "A function calling itself is recursion."); }],
     ["Picking up and putting down with buttons", () => {
-      user.press(TILE.main); shown("#put-below", true); shown("#put-above", false); shown("#put-tray", false); says("#live", "Choose where to put it");
+      user.press(TILE.main); shown("#put-below", true); shown("#put-above", false); shown("#put-tray", false); says("#live", "You can now put it below the call.");
       user.press($("#put-below")); same(placeOf("main"), "below", "print line"); same(output(), "1 2 3", "output"); same(document.activeElement, TILE.main, "focus on the tile"); shown("#put-above", false);
       everything(); user.press(TILE.spare); shown("#put-above", true); shown("#put-below", false); }],
     ["Back leaves the opening line, and keeps the keyboard's place", () => { $("#back").focus(); for (let i = 0; i < 12; i++) $("#back").click();
@@ -1002,6 +1019,14 @@ if (location.hash === "#check") {
     ["A chart too wide for the screen follows the walk and keeps its labels", () => { $("#chart-wrap").style.width = "300px"; everything(); setN(6); user.press($("#back")); user.press($("#forward")); user.press($("#back"));
       const box = $("#chart-wrap").getBoundingClientRect(), band = $(".band").getBoundingClientRect(), label = $("#pinned .label").getBoundingClientRect(); $("#chart-wrap").style.width = "";
       same(box.width > 290 && band.left >= box.left && band.right <= box.right + 1, true, "the moment is in view"); same(label.left >= box.left, true, "the labels are in view"); }],
+    ["Screen reader: Show everything says what it opened", async () => { everything(); await user.pause(1000);
+      for (const t of ["You can now change the starting number.", "There is now a spare print line.", "You can now cross out the stop line."]) says("#live", t); }],
+    ["Screen reader: picking up says where it can go", async () => { everything(); dragTo("main", "below"); await user.pause(); user.press(TILE.main); says("#live", "You can now put it above the call, or in the spare tray."); }],
+    ["Screen reader: picking up quickly loses nothing", async () => { await user.pause(); everything(); user.press(TILE.main); await user.pause(1000);
+      says("#live", "You can now cross out the stop line."); says("#live", "You can now put it below the call, or in the spare tray."); }],
+    ["A finished run too wide for the screen shows the last number printed", () => { $("#chart-wrap").style.width = "300px"; everything(); dragTo("main", "below"); setN(6);
+      const box = $("#chart-wrap").getBoundingClientRect(), all = $$("#prints .out-box").map(e => e.getBoundingClientRect().right), right = Math.max(...all); $("#chart-wrap").style.width = "";
+      same(box.width > 290 && right <= box.right + 1 && right > box.left + 60, true, "last number in view"); }],
     ["An empty place is never lit", () => { user.key(marker, "Home"); while (!isOff($("#forward"))) { same($$(".slot.empty.now").length, 0, "lit empty places"); user.press($("#forward")); } same($$(".slot.empty.now").length, 0, "lit empty places"); }],
     ["Screen reader: stop line crossed out", async () => { everything(); user.press($("#stop")); await user.pause(); says("#live", "About 1,000 calls started. None finished."); says("#live", "RecursionError: maximum recursion depth exceeded"); }],
     ["Without colour: stripes, labels, numbers, strike-through", () => {

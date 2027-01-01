@@ -2,7 +2,7 @@
 name: explorable-build
 description: Builds a working explorable (an interactive that teaches through open exploration) from an agreed design brief, as one HTML file that opens in any browser, and checks it against every row of the brief. Use when a learning designer has an explorable brief and wants it built, or wants changes to an explorable built this way. If there is no brief yet, use explorable-design first. Not for quizzes, tests or graded exercises.
 metadata:
-  version: "0.3"
+  version: "0.4"
 ---
 
 # Explorable build

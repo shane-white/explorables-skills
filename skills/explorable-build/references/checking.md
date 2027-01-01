@@ -48,5 +48,5 @@ The page's own checks imitate input inside the page, so they cannot notice the b
 - Read the screen (positions, counts, text), not `store.get()`.
 - Use `user.drag` for at least one check per draggable thing, and `user.tap` for one number, since keys, drags and taps take different paths.
 - Wait with `await user.pause()` for anything that appears after the learner pauses or lets go.
-- List moments in `SCENES` that a learner could really reach, including one part way through a walk, where later steps are still to come.
+- List moments in `SCENES` that a learner could really reach, including one part way through a walk, where later steps are still to come, and the one with the longest text on screen.
 - Each check starts from the fresh state you pass to `runChecks`, including locked controls and hidden names.

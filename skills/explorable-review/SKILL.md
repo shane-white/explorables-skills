@@ -2,7 +2,7 @@
 name: explorable-review
 description: Reviews a built explorable (an interactive that teaches through open exploration) before learners see it. Runs an accessibility scan to WCAG 2.2 AA, compares what the page does with its design brief, plays it as a learner, tests it embedded, and writes a report that marks it ready or not ready. Use after building or changing an explorable, when someone asks whether one is ready, accessible or true to its brief, or to check a folder of explorables.
 metadata:
-  version: "0.2"
+  version: "0.3"
 ---
 
 # Explorable review
@@ -19,7 +19,7 @@ You need the page and its brief, but **leave the brief closed until step 2 tells
 node <this skill>/scripts/scan.mjs <page.html>
 ```
 
-It needs Node and an installed Chrome, Edge or Chromium. It runs the page's own checks and the accessibility rules on every scene the page lists, in light, dark and at 320 pixels wide. It ends with an error if anything failed.
+It needs Node and an installed Chrome, Edge or Chromium. It runs the page's own checks and the accessibility rules on every scene the page lists, in light, dark and at 320 pixels wide. It also presses every button from every scene, to see whether focus is lost, new controls arrive unannounced, or the page grows wider than a phone. It ends with an error if anything failed.
 
 It also reports colours the page named itself and shapes shown faintly. Decide for each whether a learner needs it: if so it must meet the contrast in the access check, and if it is only decoration, say so in the report.
 
@@ -65,7 +65,7 @@ Write findings as what a learner would experience: "After the first drag nothing
 
 ## 5. Check delivery
 
-Follow the profile. For a web page, put the explorable in a small test page the way it will be embedded, with text above and below. Look at a wide and a phone width. Does the frame fit, and does the light or dark choice suit the page?
+Follow the profile. For a web page, put the explorable in a small test page the way it will be embedded, with text above and below. `play.mjs` does this with `--embed light` or `--embed dark`, then `frame` and `sent` say how the frame fits and which events arrived. Look at a wide and a phone width. Does the frame fit, and does the light or dark choice suit the page?
 
 If events are on, listen for them in the test page, do each thing in the profile's table, and compare the names and properties exactly. Confirm nothing a learner types is sent.
 
