@@ -1,13 +1,13 @@
 # What happens on the way back?: review
 
 **Verdict:** Not ready
-**Page:** `examples/recursion-explorable.html`, kit version 2, reviewed 1 January 2027
+**Page:** `examples/recursion-explorable.html`, kit version 3, reviewed 1 January 2027 (second review)
 **Brief:** `examples/recursion-brief.md` (Approved for build, 29 December 2026)
 **Standard:** WCAG 2.2 AA
 
-There is no project profile, so this assumes the high schoolers in the brief on a laptop or tablet, the standard embed code and no events. The reviewer did not build the page, but had read the brief before opening it, so this was not the blind first look the review asks for.
+The page does what the brief asks, but three access checks fail: fitting on a phone, hearing about new controls, and the contrast of the marker's track.
 
-**Since this review:** every problem below was fixed on 1 January 2027 by the builder, who scanned the page again and used it with simulated touch and keys (kit version 3). Everything after the problems table describes the page as it was before. The verdict stays Not ready until someone who did not fix it reviews it again.
+There is no project profile, so this assumes the high schoolers in the brief on a laptop or tablet, the standard embed code and no events. The reviewer did not build the page. The brief, the earlier report and the history stayed closed until the page had been used and these findings written down.
 
 ## Problems
 
@@ -15,75 +15,82 @@ In the order learners would feel them. Those marked "access" stop the page being
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| Pressing Back first hides the line that says what to drag. Nothing else invites a first change | Keep the line until a setting changes | fixed, not reviewed again |
-| Access: someone using a screen reader on a tablet or phone probably cannot move the print line, so never reaches the aha. The line says "Up and Down to move it", which needs a keyboard. Pressing it picks it up, but the places to put it are invisible to a screen reader. Found in the accessibility tree, not on a device | While a line is picked up, make each free place a real button, such as "Put print(n) below the call" | fixed, not reviewed again |
-| Someone using only keys can pick the line up with Enter, but then cannot reach a place to put it. The arrow keys do work | The same fix | fixed, not reviewed again |
-| Access: a screen reader does not announce new controls. The stop line opens earlier in the order than the spare line that unlocked it, so it is easy to miss. New names are silent too | Add a short line to the announcement, such as "You can now cross out the stop line" | fixed, not reviewed again |
-| Access: while walking, the parts still to come are very faint: labels such as "n = 1" at 1.8 when text needs 4.5, and bar outlines at 2.1 when shapes need 3. In light mode the stripes that mean "waiting" are 2.0, and the dashed outline of an empty place is 1.7 | Use readable colours with dashes or outlines, not fading, and darken the stripes and the dashed outline | fixed, not reviewed again |
-| Access: using only keys, pressing Back to the first moment or Forward to the last switches that button off, and the focus outline vanishes. Tab does carry on from the same place | Keep the button focusable and let it do nothing, or move focus to the other button | fixed, not reviewed again |
-| Access: on a phone, bigger runs continue off the right edge, which is the side the aha is on. Walking does not bring the current moment into view: at 320 pixels wide with a start of 6, late moments happen out of sight | Scroll the chart to follow the current moment, and show that there is more to the right | fixed, not reviewed again |
-| Access: on a phone, the less and more buttons for the starting number cover the spare print line as it arrives, so a tap meant for it can press "more" | Put the buttons where they cover nothing | fixed, not reviewed again |
-| When a call finishes and no print line is below the call, the empty place is lit as the line now running | Light the end of the function, or nothing | fixed, not reviewed again |
-| On a light web page, a learner whose device is set to dark sees a black box | Add `data-theme="light"` to the embed code if the site is always light | fixed, not reviewed again |
+| Access: on a phone, the "paused here" list runs off the right of the screen while walking. At 320 pixels wide it cuts off the last of six waiting calls, which is exactly what one invitation asks learners to find. With the stop line crossed out, it also runs off at 375 pixels, and at 390 once embedded. The page becomes wider than the screen, by up to 59 pixels | Let the list wrap onto a second line, or put it on its own line on small screens | open |
+| Access: after picking up a print line that is below the call, pressing Tab skips the new "Put here" button above it, because that button comes earlier. The message says only "Choose where to put it", not where the places are. Up and Down still work | Name the free places in the message, such as "You can put it above the call" | open |
+| Access: someone using a screen reader presses "Show everything" and is not told what it did. They land on the starting number. The stop line has also opened, but it is behind them, and nothing says so | Announce it when the button is pressed, such as "You can now change the starting number, use a spare print line and cross out the stop line" | open |
+| Access: the track and ticks that the round marker slides along are too faint for some learners: 1.7 in light and 2.1 in dark, when shapes that carry meaning need 3. They show how far through the run the learner is. The marker itself is clear, and Back and Forward do the same job | Draw the track and ticks in the darker grey already used for quiet text | open |
+| On the narrowest phones, walking with nothing printed shows "printed thing printed", because the chart scrolls and the row's label covers the start of "Nothing printed" | Keep those words still while the chart scrolls | open |
+| On a narrow phone, a finished long run shows its beginning, so the last printed numbers start off screen. A shadow and a scroll bar do show there is more. This does not stop the page being ready | After a change, scroll to the last number printed | open |
 
 ## What the scan found
 
 - Scan: PASSED
-- Page's own checks: CHECKS PASSED: 37 run, 0 failed
-- Accessibility: 0 problems, 1 to look at by eye
+- Page's own checks: CHECKS PASSED: 43 run, 0 failed
+- Accessibility: 0 problems, 5 to look at by eye
 - Looked at: opening view, everything open, all names, a tile picked up by pressing, walking, part way, the error; in light, dark and at 320 pixels wide
 - Loads or sends over the network: nothing found
 - Scanner: axe-core 4.14.1
 
-**To look at by eye:** contrast of labels in the drawing. Measured by hand: see line 13. The scan does not measure this page's own colours for calls, waiting, printing and errors, because it looks only for the kit's colour names.
+**To look at by eye:**
 
-**The scan's "everything open" scene** puts both print lines in one place, which a learner cannot do, and the scenes after it inherit that. The scene should put the spare line below the call.
+- **Labels in the drawing:** all measured pairs pass. The lowest is 4.8, for orange on the pale blue bars.
+- **The pale blue and pale orange fills:** decoration. Each sits inside a clear outline, at 5.3 or more in light.
 
-**The page's own checks:** every row of the behaviour map has one, with expected values from the brief.
+**What the scan missed:** the phone problem, because its walking scene stops when only a few calls are waiting. It does not measure the marker's track.
 
 ## What was checked by using it
 
-Chrome was driven with real key, mouse and simulated touch input, with a short look in a second browser window.
+Chrome was driven with real key and mouse input and simulated touch, and the screenshots were looked at by eye.
 
-**Against the brief:** rows 1 to 22 all match. None were left unchecked. The sway in row 1 and the sliding dots in row 2 rest on the page's own checks, not on watching the movement.
+**Against the brief:** no behaviour map row differs. Most were done by hand. Rows 8, 13 and 18 rest on the page's own checks. All 70 arrangements of starting number, print lines and stop line were also compared with real Python (3.9): the order of moments, what was printed and which calls were waiting. Every one matched, and with the stop line off Python raised the same error.
 
-Differences outside the rows:
-
-- **Touch:** the page's tapping works as the brief asks for a sighted learner. The starting number also has less and more buttons, which the brief did not name.
-- **Lit line:** the brief says the line now running is highlighted. The page also lights an empty place, as above.
-- **Sketch:** it labels the starting number and the `n = 0` bar ("stops"). The page has neither label.
-- **Scrolling chart:** the brief allows it, but does not say what happens to the current moment when it is out of view.
-
-The names match. Three invitations were done by hand; "six calls waiting" rests on the page's own check. Two settings the checks do not cover, start 2 with only the spare line below and start 5 with both lines, printed the same numbers as Python.
-
-The brief was brought up to the current template after this review. Its tapping cell for the starting number, and the exact announcements for Reset and the stop line, were written from the page because the brief had not spelled them out. Please confirm them.
+Differences outside the rows: none beyond the problems above. The names match. All four invitations can be done. "Print 1 up to 5" was tried by hand with 6, and rests on the page's own check for 5.
 
 | Access check | Result | Notes |
 | --- | --- | --- |
-| 1. Tab reaches everything, in order, with an obvious focus | pass | See line 3 for where the outline vanishes |
-| 2. The aha using only keys | pass | |
-| 3. Focus after a button disappears | fail | Reset and Show everything are fine. Back and Forward lose focus when they switch off |
+| 1. Tab reaches everything, in order, with an obvious focus | pass | See line 11 for the "Put here" button |
+| 2. The aha using only keys | pass | Both with Down, and by picking up and putting down |
+| 3. Focus after a button disappears or switches off | pass | Back, Forward, Reset, Show everything and Put here |
 | 4. Nothing traps the focus | pass | |
-| 5. The aha without dragging | pass | Tap the print line, then a place. Nothing says so, though places light up after the first tap |
+| 5. The aha without dragging | pass | Tap the print line, then "Put here" |
 | 6. Nothing important only on pointing | pass | |
-| 7. The page scrolls from beside a control | pass | It does not scroll when a finger starts on a print line or on the long marker strip. Simulated touch |
-| 8. Controls say what they are, and their value | fail | The print line gives instructions only for a keyboard, and the places to put it are missing |
+| 7. Dragging follows the finger, and the page still scrolls | pass | Print line and marker. The chart scrolls sideways under a finger. Simulated touch |
+| 8. Controls say what they are, and their value | pass | Read from the accessibility tree |
 | 9. Announcements say what happened | pass | "dive 3, print below the call. 4 calls. Printed 1, 2, 3." |
-| 10. The aha from announcements alone | pass | With a keyboard, walking says "n is 1, prints 1. Paused: 3, 2." For touch, see line 8 |
-| 11. New controls and names announced, or next in order | fail | The stop line opens earlier in the order, silently |
-| 12. Works without colour | pass | Checked in greys, light and dark |
-| 13. Contrast inside the drawing | fail | Light and dark: faded labels 1.78 and 2.41, unfinished outlines 2.10 and 3.05, stripes 2.01 and 3.16, empty place 1.66 and 2.10. Other labels pass |
-| 14. 320 pixels wide | fail | The chart is cut off and does not follow the walk, and buttons cover the spare line. The page itself does not scroll sideways |
+| 10. The aha from announcements alone | pass | Walking says "n is 1, prints 1. Paused: 3, 2." |
+| 11. New controls and names announced, or next in order | fail | Show everything is silent, and "Put here, above the call" comes before the line just picked up. Passes when controls open one at a time |
+| 12. Works without colour | pass | Checked in greys, light only |
+| 13. Contrast inside the drawing | fail | The marker's track and ticks. The chart passes: stripes 3.9 light and 3.2 dark, labels 4.8 or more |
+| 14. 320 pixels wide | fail | The "paused here" list is cut off and widens the page. The chart does follow the walk |
 | 15. Reduced motion | pass | Dots jump and the tile stays still |
 | 16. Long movement and flashing | pass | One short sway |
 | 17. No time limit | pass | |
 | 18. Mistakes can be undone | pass | |
 
-**As a learner:** There is something to do straight away, and the aha survives without the text: the same three dots cross the striped wait and the output turns round. Each wrong idea is contradicted on screen, and crossing out the stop line is a strong surprise. Nothing is scored or held back for a right answer. Walking is where "waiting, then carrying on" is clearest, but nothing invites it, so some learners will finish without trying it or meeting the name "call stack".
+**As a learner:** There is something to do straight away, and the aha survives without the text: the dots slide across the striped wait and the output turns round. Each wrong idea is contradicted on screen, and crossing out the stop line is a strong surprise. Nothing is scored or held back for a right answer. Walking is where "waiting, then carrying on" is clearest, but nothing invites it until the last list of things to try, so some learners may never meet the name "call stack".
 
-**Embedded:** Tested with the standard `div` and script, text above and below, at 1,200 and 390 pixels wide, in light and dark. The frame fitted, grew when controls and invitations appeared, and moved the text below. The page scrolled when a finger started inside the frame. A dark frame looks out of place on a light page.
+**Embedded:** Tested with the standard `div` and script, with text above and below, at 1,100 and 390 pixels wide, on light and dark pages. The frame fitted, grew when controls and names appeared, and moved the text below. It matched the page each time, including a light page on a device set to dark. In separate plain frames, one 358 pixels wide, as on a 390 pixel phone, scrolled sideways with the stop line crossed out.
 
-**Events:** off. The page sends none.
+**Events:** off. None were sent while the page was used inside the test page.
+
+## Problems from the first review
+
+Each was tried again. "Confirmed fixed" means it no longer happens.
+
+| Earlier problem | Now |
+| --- | --- |
+| Pressing Back first hides the opening line | Confirmed fixed |
+| A screen reader on a tablet cannot move the print line | Fixed as far as can be told here: the free places are now real, named buttons. Needs a real device |
+| With keys, a picked-up line cannot be put down | Confirmed fixed, but a place above the line is easy to miss, as above |
+| New controls and names are not announced | Fixed when they open one at a time. Not fixed for Show everything |
+| Parts still to come, stripes and the empty place are too faint | Confirmed fixed. The marker's track was not listed then, and is still faint |
+| Back and Forward lose the keyboard focus | Confirmed fixed |
+| On a phone, the chart does not follow the walk | Confirmed fixed, at every moment of a run from 6 at 320 pixels wide |
+| Less and more cover the spare print line | Confirmed fixed |
+| An empty place is lit as the running line | Confirmed fixed |
+| A dark box on a light web page | Confirmed fixed |
+
+The new "Put here" buttons brought the Tab order problem with them, and the chart now scrolling by itself is what hides part of "Nothing printed". The "paused here" list already ran off the screen before the fixes. The first review missed it, and wrongly said the page does not scroll sideways.
 
 ## Still needs a person
 
@@ -91,6 +98,5 @@ The brief was brought up to the current template after this review. Its tapping 
 - [ ] Use it with a real screen reader (NVDA, JAWS, VoiceOver or TalkBack), including moving the print line on a tablet
 - [ ] Use it on a real phone or tablet
 - [ ] Watch two or three learners use it. Say nothing, and note what they try first, what they say at the surprise, and where they stop
-- [ ] Try it in Safari and Firefox. Only Chrome-based browsers were used
-- [ ] Watch the print line sway and the dots slide
-- [ ] The designer confirms the wording added to the brief's Access table
+- [ ] Try it in Safari and Firefox. Only Chrome was used
+- [ ] The designer confirms the wording added to the brief's Access table, and the brief's later change from "faint outlines" to readable dashed ones
