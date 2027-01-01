@@ -35,9 +35,76 @@ async function inspect(mode, wide) {
       return send({ report: document.getElementById("check-report")?.textContent ?? "" });
     }
     await wait(500);
+    if (mode === "focus") {
+      /* Press every button until it goes or switches off. The keyboard's place must survive. */
+      const tried = new Set();
+      for (let round = 0; round < 40; round++) {
+        const b = [...document.querySelectorAll("button")].find(x => !tried.has(x) && !x.closest(".steps") && !x.disabled && x.getAttribute("aria-disabled") !== "true" && x.checkVisibility());
+        if (!b) break;
+        tried.add(b);
+        const name = (b.id ? "#" + b.id : "button") + ` "${(b.getAttribute("aria-label") || b.textContent).trim().slice(0, 40)}"`;
+        b.focus();
+        for (let i = 0; i < 40 && document.activeElement === b && b.getAttribute("aria-disabled") !== "true"; i++) { b.click(); await wait(20); }
+        await wait(500);
+        if (document.activeElement === document.body || document.activeElement?.disabled) add("fail", "keyboard", `Pressing ${name} loses the keyboard's place, because it disappears or is disabled. Use the kit's setOff, or move the focus`);
+      }
+      return send({});
+    }
     const all = sel => [...document.querySelectorAll(sel)];
     const visible = el => el.checkVisibility({ visibilityProperty: true }) && el.getClientRects().length > 0;
     const call = el => (el.id ? "#" + el.id : el.tagName.toLowerCase()) + (el.getAttribute("aria-label") || el.textContent.trim() ? ` "${(el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 40)}"` : "");
+    const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const rgba = v => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = "#000"; pen.fillStyle = v; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data]; };
+    const shine = c => { const [r, g, b] = c.map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+    const ratio = (x, y) => (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
+    const page = () => rgba(getComputedStyle(document.documentElement).getPropertyValue("--bg").trim() || getComputedStyle(document.body).backgroundColor);
+    /* Parts of a drawing shown faintly. Accessibility rules do not look at these. */
+    const faded = scene => {
+      const bg = page(), seen = new Set();
+      for (const el of all("svg text, svg path, svg circle, svg rect, svg line, svg polygon, svg polyline, svg ellipse")) {
+        if (el.closest("defs, mask, pattern, clipPath, [aria-disabled=true], :disabled") || !visible(el)) continue;
+        let o = 1; for (let p = el; p && p !== document.documentElement; p = p.parentElement) o *= Number(getComputedStyle(p).opacity);
+        const s = getComputedStyle(el), text = el.localName === "text", paint = text || s.stroke === "none" ? s.fill : s.stroke;
+        o *= Number(text || s.stroke === "none" ? s.fillOpacity : s.strokeOpacity);
+        if (o > .98 || o < .03 || paint === "none" || paint.startsWith("url")) continue;
+        const c = rgba(paint), a = o * c[3] / 255; if (a < .03) continue;
+        const k = ratio(shine([0, 1, 2].map(i => c[i] * a + bg[i] * (1 - a))), shine(bg.slice(0, 3)));
+        const size = parseFloat(s.fontSize) * (el.getScreenCTM()?.a ?? 1), need = text && size < 24 && !(size >= 18.66 && s.fontWeight >= 700) ? 4.5 : 3;
+        const name = el.localName + (el.getAttribute("class") ? "." + el.getAttribute("class").trim().split(/\s+/).join(".") : "");
+        if (k >= need || seen.has(name)) continue;
+        seen.add(name);
+        add(text ? "fail" : "person", scene, text ? `Faded words in the drawing are too faint: ${name} has contrast ${k.toFixed(1)} and needs ${need}`
+          : `A faded shape is faint: ${name} has contrast ${k.toFixed(1)}. If a learner needs to see it, it needs 3`);
+      }
+    };
+    /* Tapping each slider: do the buttons come up, work, and leave everything else in view? */
+    const tapAll = async also => {
+      for (const el of all("[role=slider]").filter(visible)) {
+        const name = call(el), value = () => el.getAttribute("aria-valuenow") + el.getAttribute("aria-valuetext");
+        const other = (el.dataset.tap || "").split(/\s+/).filter(Boolean);
+        if (other.length) { for (const id of other) if (!document.getElementById(id)) add("fail", "tapping", `${name} says to tap #${id} instead, which does not exist`); continue; }
+        for (const [T, type] of [[PointerEvent, "pointerdown"], [PointerEvent, "pointerup"], [MouseEvent, "click"]])
+          el.dispatchEvent(new T(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, buttons: type === "pointerdown" ? 1 : 0 }));
+        await wait(60);
+        const box = document.querySelector(".steps"), buttons = box ? [...box.querySelectorAll("button")] : [];
+        if (!buttons.length) { add("fail", "tapping", `${name} can be dragged but not changed by tapping. Use the kit's scrubber, or name the buttons that do the same in data-tap`); continue; }
+        const r = box.getBoundingClientRect(), under = [];
+        for (const o of all("body *")) {
+          if (box.contains(o) || o.contains(box) || o.closest(".sr, defs, script, style") || !visible(o) || getComputedStyle(o).visibility === "hidden") continue;
+          const words = [...o.childNodes].filter(n => n.nodeType === 3 && n.textContent.trim());
+          if (!words.length && !o.matches("button, input, .grab")) continue;
+          const range = document.createRange(), q = words.length ? (range.selectNodeContents(o), range.getBoundingClientRect()) : o.getBoundingClientRect();
+          if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 3 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 3) under.push(call(o));
+        }
+        if (under.length) add("fail", "tapping", `The less and more buttons for ${name} cover ${under.slice(0, 3).join(", ")}. Keep room for them with data-steps-at`);
+        if (also) {
+          let moved = false;
+          for (const b of [buttons[1], buttons[0]]) { const v = value(); b?.click(); await wait(60); if (value() !== v) { moved = true; break; } }
+          if (!moved) add("fail", "tapping", `${name}: the less and more buttons do nothing`);
+        }
+        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      }
+    };
     const scenes = [["opening view", null], ...Object.entries(typeof SCENES === "object" && SCENES ? SCENES : {})];
 
     for (const [scene, go] of scenes) {
@@ -51,6 +118,7 @@ async function inspect(mode, wide) {
       for (const v of result.violations) add("fail", scene, `${v.help} (${v.id}): ${list(v)}`);
       for (const v of result.incomplete) add("person", scene, `${v.help} (${v.id}): the scanner could not decide, for example at ${v.nodes[0].target.join(" ")}`);
 
+      faded(scene);
       const over = document.documentElement.scrollWidth - innerWidth;
       if (over > 1) add("fail", scene, `The page scrolls sideways by ${over} pixels at ${wide} pixels wide`);
       for (const el of all("button, a[href], input, select, [role=slider], [tabindex='0']").filter(visible)) {
@@ -62,15 +130,14 @@ async function inspect(mode, wide) {
     }
 
     /* The colours used for ideas, since automatic rules do not look inside drawings. */
-    const css = getComputedStyle(document.documentElement), pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+    const css = getComputedStyle(document.documentElement), sheetNames = new Set();
+    for (const sheet of document.styleSheets) { try { for (const rule of sheet.cssRules) if (rule.selectorText?.includes(":root")) for (const p of rule.style) if (p.startsWith("--")) sheetNames.add(p); } catch {} }
     const light = name => {
       const v = css.getPropertyValue(name).trim();
       if (!v || !CSS.supports("color", v)) return null;
-      pen.clearRect(0, 0, 1, 1); pen.fillStyle = v; pen.fillRect(0, 0, 1, 1);
-      const [r, g, b] = [...pen.getImageData(0, 0, 1, 1).data].map(c => (c /= 255) <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4);
-      return .2126 * r + .7152 * g + .0722 * b;
+      const c = rgba(v);
+      return c[3] < 250 ? null : shine(c.slice(0, 3));
     };
-    const ratio = (x, y) => (Math.max(x, y) + .05) / (Math.min(x, y) + .05);
     const bg = light("--bg");
     if (bg === null) add("note", "colours", "No --bg colour to compare with");
     else for (const name of ["--ink", "--soft", "--focus", ..."abcdefgh".split("").map(l => "--" + l)]) {
@@ -80,6 +147,15 @@ async function inspect(mode, wide) {
       else if (k < 4.5 && name !== "--focus") add("note", "colours", `${name} has contrast ${k.toFixed(2)}. Fine for shapes, too low for text, which needs 4.5`);
     }
 
+    /* Colours the page named itself. Only a person knows which ones carry meaning. */
+    const kit = ["--bg", "--panel", "--ink", "--soft", "--line", "--focus", ..."abcdefgh".split("").map(l => "--" + l)];
+    if (bg !== null) for (const name of sheetNames) {
+      const c = kit.includes(name) ? null : light(name); if (c === null) continue;
+      const k = ratio(c, bg);
+      if (k < 3) add("person", "colours", `${name} is this page's own colour, with contrast ${k.toFixed(1)} against the background. If it carries meaning it needs 3, or 4.5 as text. Fine if it only fills a shape that has a clear outline`);
+    }
+
+    if (mode === "narrow") await tapAll(false);
     if (mode === "light") {
       for (const el of all("button, a[href], input, select, [tabindex='0']").filter(e => visible(e) && !e.disabled)) {
         el.focus({ focusVisible: true });
@@ -94,14 +170,12 @@ async function inspect(mode, wide) {
         const name = call(el);
         if (el.tabIndex < 0) add("fail", "keyboard", `${name} cannot be reached with Tab`);
         if (!await moves(() => key("ArrowRight"), () => key("ArrowLeft"))) add("fail", "keyboard", `${name} does not change with the arrow keys`);
-        const other = (el.dataset.tap || "").split(/\s+/).filter(Boolean);
-        if (other.length) { for (const id of other) if (!document.getElementById(id)) add("fail", "tapping", `${name} says to tap #${id} instead, which does not exist`); continue; }
-        const tap = () => { for (const [T, type] of [[PointerEvent, "pointerdown"], [PointerEvent, "pointerup"], [MouseEvent, "click"]]) el.dispatchEvent(new T(type, { bubbles: true, cancelable: true, pointerId: 1, button: 0, buttons: type === "pointerdown" ? 1 : 0 })); };
-        const buttons = () => el.nextElementSibling?.matches(".steps") ? [...el.nextElementSibling.querySelectorAll("button")] : [];
-        tap(); await wait(60);
-        if (!buttons().length) add("fail", "tapping", `${name} can be dragged but not changed by tapping. Use the kit's scrubber, or name the buttons that do the same in data-tap`);
-        else if (!await moves(() => buttons()[1]?.click(), () => buttons()[0]?.click())) add("fail", "tapping", `${name}: the less and more buttons do nothing`);
-        document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+      }
+      await tapAll(true);
+      /* A finger drag only works if the browser has been told not to scroll instead, and it ignores that on shapes in a drawing. */
+      for (const el of all(".grab, .scrub, [role=slider]:not(input)").filter(visible)) {
+        let root = el; while (root.ownerSVGElement) root = root.ownerSVGElement;
+        if (getComputedStyle(root).touchAction === "auto") add("fail", "touch", `${call(el)} cannot be dragged with a finger. Put touch-action on ${root === el ? "it" : "the whole drawing"}, which the kit's onDrag does`);
       }
       for (const el of all(".grab:not([role=slider])").filter(visible)) {
         const other = (el.dataset.tap || "").split(/\s+/).filter(Boolean);
@@ -118,7 +192,7 @@ async function inspect(mode, wide) {
 const html = readFileSync(page, "utf8");
 const axe = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../assets/axe.min.js"), "utf8").replace(/<\/script/gi, "<\\/script");
 const work = mkdtempSync(join(tmpdir(), "explorable-scan-"));
-const runs = [["light", 1100, "?theme=light"], ["dark", 1100, "?theme=dark"], ["narrow", 320, "?theme=light"], ["checks", 1100, "#check"]];
+const runs = [["light", 1100, "?theme=light"], ["dark", 1100, "?theme=dark"], ["narrow", 320, "?theme=light"], ["focus", 1100, "?theme=light"], ["checks", 1100, "#check"]];
 try {
   const probe = `<script>${axe}</script><script>{const q=window.name.split(" ");(${inspect})(q[0],Number(q[1]));}</script>`;
   const cut = html.lastIndexOf("</body>");
@@ -145,7 +219,7 @@ try {
   if (!raw) stop("the browser gave no result. " + (ran.error?.message ?? "The page may have stopped with a script error."));
   const results = JSON.parse(decodeURIComponent(raw));
 
-  const merged = new Map(), names = { light: "light", dark: "dark", narrow: "320 pixels wide" };
+  const merged = new Map(), names = { light: "light", dark: "dark", narrow: "320 pixels wide", focus: "light" };
   for (const r of results) for (const f of r.found) {
     const k = f.level + (f.level === "person" ? f.what.split(": the scanner")[0] : f.what), m = merged.get(k) ?? { ...f, in: new Set() };
     m.in.add(`${names[r.mode] ?? r.mode}, ${f.where}`); merged.set(k, m);
@@ -165,7 +239,7 @@ try {
     `- Looked at: ${(results.find(r => r.scenes)?.scenes ?? []).join(", ") || "nothing"}; in light, dark and at 320 pixels wide`,
     `- Kit version: ${html.match(/<script id="kit" data-version="(\d+)"/)?.[1] ?? "1, or not built from the starter"}`,
     `- Loads or sends over the network: ${outside.length ? outside.join(", ") : "nothing found"}`,
-    `- Scanner: axe-core ${axe.match(/axe v([\d.]+)/)?.[1] ?? ""}, WCAG 2.2 A and AA rules, plus checks for dragging, keys and colours`, "",
+    `- Scanner: axe-core ${axe.match(/axe v([\d.]+)/)?.[1] ?? ""}, WCAG 2.2 A and AA rules, plus checks for dragging, touch, keys, focus, faded parts and colours`, "",
     ...(broken.length ? [section("The scan itself broke", broken, "")] : []),
     section("Problems", fails, "None."),
     section("For a person to look at", of("person"), "None."),

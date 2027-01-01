@@ -7,23 +7,25 @@
 
 There is no project profile, so this assumes new programmers on a laptop or tablet, the standard embed code and no events. The reviewer did not build the page, but had read the brief before opening it, so this was not the blind first look the review asks for.
 
+**Since this review:** every problem below was fixed on 1 January 2027 by the builder, who scanned the page again and used it with simulated touch and keys (kit version 3). Everything after the problems table describes the page as it was before. The verdict stays Not ready until someone who did not fix it reviews it again.
+
 ## Problems
 
 In the order learners would feel them. The first four, and the two marked "access", stop the page being ready.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| On a touch screen, "Drag the gate" does not work. The gate moves one number or none, then lets go, because the browser takes the finger movement for scrolling. The first dot does the same. Dragging the numbers in the code works. Seen in Chrome with simulated touch, at phone and tablet widths | Put `touch-action: pan-y` on the whole drawing. Trying this in the open page fixed it. The cause is in the shared kit, so fix it there too | open |
-| After moving start onto the end, the gate covers the first dot. Dragging the dot back moves the gate instead, so a learner changes the wrong number and gets no explanation | Put the first dot's drag area in front of the gate's near the number line | open |
-| Access: someone using a screen reader is not told when a new number can be changed. Step is next in order, but start opens behind them. The sentences that name each idea are not announced either | Add a short line to the announcement, such as "You can now change the first number", and include the new name | open |
-| Access: while walking through the loop, the values, dots and jumps still to come are almost invisible. Contrast is about 1.6 for the numbers, which need 4.5, and 1.4 for the jumps, which need 3 | Show what is still to come with outlines or dashes in a readable colour, not by fading | open |
-| Access: using only keys, pressing Back to the first run or Forward to the end switches that button off, and the focus outline vanishes. Tab does carry on from the same place | Keep the button focusable and let it do nothing, or move focus to the other button | open |
-| Access: on a phone, the less and more buttons cover the list of values while the learner is changing them. The ring round the first dot also touches the number below it | Put the buttons where they cover nothing, and make the ring smaller or the number lower on small screens | open |
-| Pressing Back first hides "Drag the gate." Nothing else invites a first change | Keep the line until a number changes | open |
-| While dragging the gate to the right, the drawing drops (by 66 pixels on a laptop, once there are 11 values) because the list of values moves below the code | Reserve the space, or always put the list below the code | open |
-| With the keyboard, the focus outline cuts through the label above the number ("step") | Raise the labels a little | open |
-| A dot shows a hand pointer, as if it can be pressed, but pressing does nothing | Use the normal pointer, or make a press walk to that run | open |
-| On a light web page, a learner whose device is set to dark sees a black box | Add `data-theme="light"` to the embed code if the site is always light | open |
+| On a touch screen, "Drag the gate" does not work. The gate moves one number or none, then lets go, because the browser takes the finger movement for scrolling. The first dot does the same. Dragging the numbers in the code works. Seen in Chrome with simulated touch, at phone and tablet widths | Put `touch-action: pan-y` on the whole drawing. Trying this in the open page fixed it. The cause is in the shared kit, so fix it there too | fixed, not reviewed again |
+| After moving start onto the end, the gate covers the first dot. Dragging the dot back moves the gate instead, so a learner changes the wrong number and gets no explanation | Put the first dot's drag area in front of the gate's near the number line | fixed, not reviewed again |
+| Access: someone using a screen reader is not told when a new number can be changed. Step is next in order, but start opens behind them. The sentences that name each idea are not announced either | Add a short line to the announcement, such as "You can now change the first number", and include the new name | fixed, not reviewed again |
+| Access: while walking through the loop, the values, dots and jumps still to come are almost invisible. Contrast is about 1.6 for the numbers, which need 4.5, and 1.4 for the jumps, which need 3 | Show what is still to come with outlines or dashes in a readable colour, not by fading | fixed, not reviewed again |
+| Access: using only keys, pressing Back to the first run or Forward to the end switches that button off, and the focus outline vanishes. Tab does carry on from the same place | Keep the button focusable and let it do nothing, or move focus to the other button | fixed, not reviewed again |
+| Access: on a phone, the less and more buttons cover the list of values while the learner is changing them. The ring round the first dot also touches the number below it | Put the buttons where they cover nothing, and make the ring smaller or the number lower on small screens | fixed, not reviewed again |
+| Pressing Back first hides "Drag the gate." Nothing else invites a first change | Keep the line until a number changes | fixed, not reviewed again |
+| While dragging the gate to the right, the drawing drops (by 66 pixels on a laptop, once there are 11 values) because the list of values moves below the code | Reserve the space, or always put the list below the code | fixed, not reviewed again |
+| With the keyboard, the focus outline cuts through the label above the number ("step") | Raise the labels a little | fixed, not reviewed again |
+| A dot shows a hand pointer, as if it can be pressed, but pressing does nothing | Use the normal pointer, or make a press walk to that run | fixed, not reviewed again |
+| On a light web page, a learner whose device is set to dark sees a black box | Add `data-theme="light"` to the embed code if the site is always light | fixed, not reviewed again |
 
 ## What the scan found
 

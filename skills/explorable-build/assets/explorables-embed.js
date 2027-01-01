@@ -5,7 +5,7 @@
 
    data-explorable  address of the explorable (required)
    data-title       what it is, for screen readers (required)
-   data-theme       light or dark. Leave out to follow the reader's device
+   data-theme       light, dark, or auto to follow the reader's device. Leave out to match this page's background
    data-height      height in pixels to reserve before it loads (600 if left out)
    data-events      segment: pass its events to analytics.track, already on your page
 
@@ -14,12 +14,22 @@
      document.addEventListener("explorable:event", e => send(e.detail.name, e.detail.props)); */
 (() => {
   const frames = new Map();
+  /* Light or dark, judged from the colour actually behind the div. */
+  function pageTheme(el) {
+    for (; el; el = el.parentElement) {
+      const c = getComputedStyle(el).backgroundColor.match(/^rgba?\(([\d.]+), ([\d.]+), ([\d.]+)(?:, ([\d.]+))?/);
+      if (c && (c[4] === undefined || c[4] > .5)) return .299 * c[1] + .587 * c[2] + .114 * c[3] < 128 ? "dark" : "light";
+    }
+    const both = getComputedStyle(document.documentElement).colorScheme.includes("dark");
+    return both && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
   function mount(div) {
     if (div.querySelector(":scope > iframe")) return;
     const { explorable, title, theme, height } = div.dataset;
     if (!title) console.warn("Explorable without data-title:", explorable);
     const url = new URL(explorable, document.baseURI), frame = document.createElement("iframe");
-    if (theme) url.searchParams.set("theme", theme);
+    if (!theme) url.searchParams.set("page", pageTheme(div));      /* a light-only or dark-only explorable stays as it is */
+    else if (theme !== "auto") url.searchParams.set("theme", theme);
     url.searchParams.set("fit", "");
     frame.title = title || "Interactive activity";
     frame.setAttribute("sandbox", "allow-scripts");

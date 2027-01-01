@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Where does the loop stop?</title>
 <script id="kit-head">
-/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the device. ===== */
+/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the page it is embedded in, then the device. ===== */
 (() => {
   const root = document.documentElement, ask = new URLSearchParams(location.search), device = matchMedia("(prefers-color-scheme: dark)");
-  const fixed = [ask.get("theme"), root.dataset.defaultTheme].find(t => t === "light" || t === "dark");
+  const fixed = [ask.get("theme"), root.dataset.defaultTheme, ask.get("page")].find(t => t === "light" || t === "dark");
   const apply = () => { root.dataset.theme = fixed || (device.matches ? "dark" : "light"); };
   apply(); device.addEventListener("change", apply);
   if (parent !== window) root.classList.add("embedded");
@@ -35,7 +35,7 @@ main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
 svg { display: block; width: 100%; height: auto; }
 svg text { fill: currentColor; }
 button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); min-height: 44px; padding: 6px 16px; cursor: pointer; }
-button:disabled { opacity: .45; cursor: default; }
+button:disabled, button[aria-disabled="true"] { opacity: .45; cursor: default; }
 button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -43,6 +43,9 @@ button.link { background: none; border: 0; text-decoration: underline; color: va
   border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
 .steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
+.steps-home { display: inline-flex; align-items: center; min-width: 102px; min-height: 54px; vertical-align: middle; }
+.steps-home .steps { position: static; }
+.scrub.stepping { box-shadow: inset 0 0 0 2px currentColor; border-radius: var(--round); }
 .steps button { min-width: 44px; padding: 0; font: 700 24px/1 var(--font); color: var(--ink); }
 .grab { cursor: grab; touch-action: pan-y; }
 .grab.dragging { cursor: grabbing; }
@@ -60,13 +63,13 @@ svg { overflow: visible; }
 <style>
 .code { font: 600 28px/1.5 var(--mono); margin: 8px 0 0; }
 .code .line { display: block; white-space: nowrap; }
-.code .indent { padding-left: 4ch; font-weight: 400; }
+.code .indent { padding-left: 4ch; font-weight: 400; display: flex; align-items: center; gap: 1ch; }
 .piece { position: relative; display: inline-block; }
-.piece .tag { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font: 600 15px/1.2 var(--font); }
+.piece .tag { position: absolute; left: 50%; bottom: calc(100% + 6px); transform: translateX(-50%); font: 600 15px/1.2 var(--font); }
 #start, #start-tag, .c-start { color: var(--a); }
 #end, #end-tag, .c-end { color: var(--b); }
 #step, #step-tag, .c-step { color: var(--c); }
-.top { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; align-items: flex-end; padding-top: 14px; }
+.top { padding-top: 20px; }
 #readout { margin: 0; min-height: 3em; }
 #readout .value { display: inline-block; min-width: 1.6em; text-align: center; border-radius: 6px; border: 2px solid transparent; }
 #readout .value.on { border-color: var(--ink); font-weight: 700; }
@@ -76,9 +79,12 @@ svg { overflow: visible; }
 .axis { stroke: var(--soft); stroke-width: 2; }
 .arc { fill: none; stroke: var(--c); stroke-width: 3; }
 .next { stroke-dasharray: 7 6; }
-.dot { fill: var(--ink); cursor: pointer; }
+.dot { fill: var(--ink); }
 .dot.on { stroke: var(--c); stroke-width: 5; }
-.later { opacity: .22; }
+/* Still to come: outlined, dotted and quieter, but always readable. */
+#readout .value.later { color: var(--soft); border: 2px dotted var(--soft); }
+.dot.later { fill: var(--bg); stroke: var(--soft); stroke-width: 2.5; stroke-dasharray: 2 4; }
+.arc.later { stroke: var(--soft); stroke-width: 2; stroke-dasharray: 2 5; }
 .hollow { fill: var(--bg); stroke: var(--ink); stroke-width: 3; stroke-dasharray: 4 3; }
 .post { fill: var(--b); }
 .grip { fill: var(--b); }
@@ -94,8 +100,8 @@ svg { overflow: visible; }
 #try { border-top: 1px solid var(--line); margin-top: 22px; padding-top: 6px; }
 #try ul { padding-left: 1.2em; margin: 6px 0; }
 #try li { margin: 4px 0; }
-@media (max-width: 560px) { .code { font-size: 20px; } .code .scrub { min-width: 40px; } .tick { font-size: 26px; } }
-@media (max-width: 400px) { .code { font-size: 15px; } .code .scrub { min-width: 34px; } .tick { font-size: 34px; } }
+@media (max-width: 560px) { #readout { min-height: 4.5em; } #stage { margin-bottom: 10px; } .tick { transform: translateY(4px); } .code { font-size: 20px; } .code .scrub { min-width: 40px; } .tick { font-size: 26px; } }
+@media (max-width: 400px) { .code { font-size: 15px; } .code .scrub { min-width: 34px; } .tick { font-size: 34px; transform: translateY(12px); } }
 </style>
 </head>
 <body>
@@ -104,8 +110,8 @@ svg { overflow: visible; }
   <p id="hint">Drag the gate.</p>
   <div class="top">
     <div class="code">
-      <span class="line">for i in range(<span class="piece"><span class="tag" id="start-tag" hidden>start</span><span id="start"></span></span>, <span class="piece"><span class="tag" id="end-tag" hidden>end</span><span id="end"></span></span>, <span class="piece"><span class="tag" id="step-tag" hidden>step</span><span id="step"></span></span>):</span>
-      <span class="line indent">mark(i)</span>
+      <span class="line">for i in range(<span class="piece"><span class="tag" id="start-tag" hidden>start</span><span id="start" data-steps-at="steps"></span></span>, <span class="piece"><span class="tag" id="end-tag" hidden>end</span><span id="end" data-steps-at="steps"></span></span>, <span class="piece"><span class="tag" id="step-tag" hidden>step</span><span id="step" data-steps-at="steps"></span></span>):</span>
+      <span class="line indent">mark(i)<span id="steps" class="steps-home"></span></span>
     </div>
     <p id="readout"></p>
   </div>
@@ -114,13 +120,14 @@ svg { overflow: visible; }
     <g id="axis"></g>
     <g id="arcs"></g>
     <g id="dots"></g>
-    <g id="start-handle" class="grab" data-tap="start"><circle class="hit" r="24"/><circle class="ring" r="17"/></g>
     <g id="gate" class="grab" data-tap="end"><g id="gate-body" class="sway">
       <rect class="hit" x="-24" y="0" width="48" height="116"/>
       <rect class="post" x="-4" y="40" width="8" height="126" rx="2"/>
       <rect class="grip" x="-17" y="14" width="34" height="30" rx="7"/>
       <path class="grip-line" d="M-6 22v14M0 22v14M6 22v14"/>
     </g></g>
+    <!-- After the gate, so the first dot can still be picked up when the gate stands on it. -->
+    <g id="start-handle" class="grab" data-tap="start"><circle class="hit" r="24"/><circle class="ring" r="17"/></g>
   </svg>
   <div class="row">
     <button id="back">Back</button><button id="forward">Forward</button>
@@ -165,7 +172,7 @@ if (typeof module !== "undefined") module.exports = { START, RANGE, model };
 const EVENTS = null;
 </script>
 
-<script id="kit" data-version="2">
+<script id="kit" data-version="3">
 /* ===== KIT: keep. Each function is described in references/patterns.md ===== */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -199,6 +206,11 @@ function onDrag(el, { start = () => {}, move, end = () => {} }) {
     from = e; el.classList.add("dragging");
     try { el.setPointerCapture(e.pointerId); } catch {}
   });
+  /* Browsers ignore touch-action on a shape inside a drawing, and take the finger for scrolling. It has to be on the drawing. */
+  let root = el;
+  while (root.ownerSVGElement) root = root.ownerSVGElement;
+  const touch = getComputedStyle(el).touchAction, want = touch === "auto" ? "pan-y" : touch;
+  if (root.style.touchAction !== "none") root.style.touchAction = want;
   const stop = e => { if (from) { from = null; el.classList.remove("dragging"); end(e); } };
   el.addEventListener("pointermove", e => { if (from) e.buttons ? move(e, from) : stop(e); });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, stop);
@@ -245,10 +257,18 @@ addEventListener("DOMContentLoaded", () => {
     parent.postMessage({ explorable: "height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
 });
 
-/* Less and more buttons beside el, for people who can tap or click but not drag. Returns { toggle, hide }. */
+/* Turns a button off without losing the keyboard's place, which the disabled attribute does. isOff() tells you. */
+function setOff(button, off) { button.setAttribute("aria-disabled", String(!!off)); }
+function isOff(button) { return button.disabled || button.getAttribute("aria-disabled") === "true"; }
+document.addEventListener("click", e => {
+  if (e.target.closest?.('button[aria-disabled="true"]')) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+/* Less and more buttons for el, for people who can tap or click but not drag. Returns { toggle, hide }.
+   They appear in the element named by data-steps-at, where the page keeps room for them, or else just below el. */
 function stepButtons(el, { less, more, name }) {
   let box;
-  const hide = () => { box?.remove(); box = null; };
+  const hide = () => { box?.remove(); box = null; el.classList.remove("stepping"); };
   const show = () => {
     box = document.createElement("span");
     box.className = "steps"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Change " + name());
@@ -259,6 +279,9 @@ function stepButtons(el, { less, more, name }) {
       b.onclick = go;
       box.append(b);
     }
+    el.classList.add("stepping");
+    const home = document.getElementById(el.dataset.stepsAt);
+    if (home) { home.append(box); return; }
     el.after(box);
     box.style.top = el.offsetTop + el.offsetHeight + 4 + "px";
     const left = el.offsetLeft + (el.offsetWidth - box.offsetWidth) / 2;
@@ -310,8 +333,14 @@ function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text
   };
 }
 
-/* Says something to screen readers. Call it from onSettle, never on every change. */
-function announce(message) { $("#live").textContent = message; }
+/* Says something to screen readers. Call it from onSettle, never on every change. news lists what has just arrived,
+   such as a new control or a name. Saying the same message again with no news keeps the last news from being cut off. */
+let lastSaid = "";
+function announce(message, news = []) {
+  if (message === lastSaid && !news.length) return;
+  lastSaid = message;
+  $("#live").textContent = [message, ...news].join(" ");
+}
 
 /* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
 function seeded(seed) {
@@ -329,7 +358,7 @@ const user = {
     for (let i = 0; i < times; i++) el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
   },
   press(el) {
-    if (el.disabled || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
+    if (isOff(el) || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   },
   tap(el) {
@@ -370,7 +399,7 @@ async function runChecks(checks, fresh) {
 
 <script id="view">
 /* VIEW. render() draws the whole screen from the state. walk is the run being shown, or null for the finished loop. */
-const LOCKED = { walk: null, changed: false, stepOpen: false, startOpen: false, stopped: false,
+const LOCKED = { walk: null, changed: false, moved: false, stepOpen: false, startOpen: false, stopped: false,
   named: { end: false, iteration: false, step: false, start: false } };
 const store = createStore({ ...START, ...LOCKED }, render, settled);
 
@@ -407,7 +436,7 @@ function render(s) {
   for (const k in s.named) $(`#name-${k}`).hidden = !s.named[k];
 
   $("#gate").setAttribute("transform", `translate(${X(s.end)} 0)`);
-  $("#gate-body").classList.toggle("sway", !s.changed);
+  $("#gate-body").classList.toggle("sway", !s.moved);
   $("#start-handle").setAttribute("transform", `translate(${X(s.start)} ${BASE})`);
   $("#start-handle").style.display = s.startOpen && !m.error ? "" : "none";
 
@@ -429,18 +458,19 @@ function render(s) {
     : "i had no values<br>ran 0 times";
   $("#error").innerHTML = m.error && s.stopped ? `<code>${m.error}</code><br>A step of 0 never moves.` : "";
 
-  $("#back").disabled = !n || s.walk === 0;
-  $("#forward").disabled = !n || s.walk === null;
+  setOff($("#back"), !n || s.walk === 0);
+  setOff($("#forward"), !n || s.walk === null);
   $("#reset").hidden = !s.changed;
   $("#all").hidden = s.stepOpen && s.startOpen;
   $("#try").hidden = !s.startOpen;
-  $("#hint").style.visibility = s.changed ? "hidden" : "";
+  $("#hint").style.visibility = s.moved ? "hidden" : "";     /* stays until a number changes, whatever else is pressed */
 }
 
 /* Runs when the learner pauses. New controls and names wait until they also let go, so nothing moves under a drag. */
 let before = { ...START };
+const ARRIVED = { stepOpen: "You can now change the third number, the size of each jump.", startOpen: "You can now change the first number, where the jumping begins." };
 function settled(s) {
-  const m = model(s), patch = {};
+  const m = model(s), patch = {}, news = [];
   const moved = k => s[k] !== before[k];
   if (m.error && !s.stopped) patch.stopped = true;
   if (!store.isHeld()) {
@@ -450,13 +480,14 @@ function settled(s) {
     if (moved("start") && m.runs.length) named.start = true;
     if (s.walk !== null) named.iteration = true;
     if (JSON.stringify(named) !== JSON.stringify(s.named)) patch.named = named;
-    for (const k of ["stepOpen", "startOpen"]) if (s[k]) delete patch[k];
+    for (const k of ["stepOpen", "startOpen"]) if (s[k]) delete patch[k]; else if (patch[k]) news.push(ARRIVED[k]);
+    for (const k in named) if (named[k] && !s.named[k]) news.push($(`#name-${k}`).textContent);
     before = { start: s.start, end: s.end, step: s.step };
   }
   const call = `range ${s.start}, ${s.end}, ${s.step}. `;
   announce(m.error ? call + m.error + ". A step of 0 never moves."
     : s.walk !== null ? `Run ${s.walk + 1} of ${m.runs.length}. i is ${m.runs[s.walk]}.`
-    : call + `Ran ${m.runs.length} time${m.runs.length === 1 ? "" : "s"}${m.runs.length ? ": " + m.runs.join(", ") : ""}.`);
+    : call + `Ran ${m.runs.length} time${m.runs.length === 1 ? "" : "s"}${m.runs.length ? ": " + m.runs.join(", ") : ""}.`, news);
   if (Object.keys(patch).length) store.set(patch);
 }
 
@@ -464,7 +495,7 @@ function settled(s) {
 const plainSet = store.set;
 store.set = patch => {
   const numbers = ["start", "end", "step"].some(k => k in patch && patch[k] !== store.get()[k]);
-  plainSet(numbers ? { walk: null, stopped: false, changed: true, ...patch } : patch);
+  plainSet(numbers ? { walk: null, stopped: false, changed: true, moved: true, ...patch } : patch);
 };
 
 function dragAlong(el, key) {
@@ -478,7 +509,7 @@ dragAlong($("#start-handle"), "start");
 
 $("#back").onclick = () => { const { walk } = store.get(), n = model(store.get()).runs.length; store.set({ walk: walk === null ? n - 1 : walk - 1, changed: true }); };
 $("#forward").onclick = () => { const { walk } = store.get(), n = model(store.get()).runs.length; store.set({ walk: walk === n - 1 ? null : walk + 1 }); };
-$("#reset").onclick = () => { before = { ...START }; store.set({ ...START, walk: null, stopped: false, changed: false }); $("#end").focus(); };
+$("#reset").onclick = () => { before = { ...START }; store.set({ ...START, walk: null, stopped: false, changed: false, moved: false }); $("#end").focus(); };
 $("#all").onclick = () => { store.set({ stepOpen: true, startOpen: true }); $("#step").focus(); };
 
 /* Pointing at a dot, or at its value, lights up the other one. */
@@ -503,7 +534,7 @@ render(store.get());
 const SCENES = {
   "everything open, all names": () => store.set({ stepOpen: true, startOpen: true, step: 2, named: { end: true, iteration: true, step: true, start: true } }),
   "the error": () => store.set({ step: 0 }),
-  "walking a countdown": async () => { store.set({ start: 12, end: 0, step: -4 }); await user.pause(); user.press($("#back")); },
+  "walking a countdown, part way": async () => { store.set({ start: 12, end: 0, step: -4 }); await user.pause(); user.press($("#back")); user.press($("#back")); },
 };
 if (location.hash === "#check") {
   const at = el => V(Number(el.getAttribute("cx")));
@@ -524,7 +555,7 @@ if (location.hash === "#check") {
     ["Row 4, end 0", () => { user.key($("#end"), "Home"); zero(0); }],
     ["Row 5, walk back and forward", async () => {
       user.press($("#back")); same($$("#dots .on").map(at), [4], "lit"); user.press($("#back")); same($$("#dots .on").map(at), [3], "lit"); same($$("#readout .on").map(e => e.textContent), ["3"], "value lit");
-      user.press($("#forward")); same($$("#arcs .pulse").length, 1, "dashed jump pulses"); user.press($("#forward")); same($$("#dots .on").length, 0, "finished"); same($("#forward").disabled, true, "forward off");
+      user.press($("#forward")); same($$("#arcs .pulse").length, 1, "dashed jump pulses"); user.press($("#forward")); same($$("#dots .on").length, 0, "finished"); same(isOff($("#forward")), true, "forward off");
       user.press($("#back")); await user.pause(); shown("#name-iteration", true); }],
     ["Row 6, step 2", async () => { range(0, 5, 1); user.drag($("#step"), 18); same(dots(), [0, 2, 4], "dots"); same(gate(), 5, "gate"); same(lastPoint()[0], X(5), "dashed jump stops at 5"); same(lastPoint()[1] < BASE - 30, true, "meets the gate in the air"); shown("#name-step", true); }],
     ["Row 7, then end 6", () => { range(0, 5, 2); user.drag($("#gate"), px()); same(gate(), 6, "gate"); same(dots(), [0, 2, 4], "dots"); }],
@@ -540,6 +571,12 @@ if (location.hash === "#check") {
     ["Invitation: exactly four, two ways", () => { range(0, 4, 1); same(dots().length, 4, "dots"); range(0, 12, 3); same(dots(), [0, 3, 6, 9], "dots"); }],
     ["Tapping a number gives buttons that do the same", () => { user.tap($("#end")); const [less, more] = $$(".steps button");
       user.press(more); same(gate(), 6, "gate after more"); user.press(less); user.press(less); same(gate(), 4, "gate after less"); user.tap(document.body); same($$(".steps").length, 0, "buttons gone"); }],
+    ["Back leaves the opening line, and keeps the keyboard's place", () => { $("#back").focus(); for (let i = 0; i < 6; i++) $("#back").click();
+      same($("#hint").style.visibility, "", "hint still there"); same(document.activeElement, $("#back"), "focus"); same($$("#dots .on").map(at), [0], "first run"); }],
+    ["The drawing stays put when the list of values gets long", () => { const top = () => Math.round($("#stage").getBoundingClientRect().top + scrollY), was = top(); user.key($("#end"), "End"); same(top(), was, "top of the drawing"); }],
+    ["The first dot is in front of the gate", () => { range(5, 5, 1); $("#stage").scrollIntoView(); const r = $("#start-handle .ring").getBoundingClientRect();
+      same(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest(".grab").id, "start-handle", "picked up at the dot"); }],
+    ["Screen reader: arrivals are announced", async () => { user.key($("#end"), "ArrowRight"); await user.pause(1000); says("#live", "You can now change the third number"); says("#live", "This is the loop's end."); }],
     ["Touch areas are at least 44 pixels", () => { range(0, 5, 1); for (const el of [$("#gate .hit"), $("#start-handle .hit")]) { const r = el.getBoundingClientRect(); same(Math.min(r.width, r.height) >= 43.9, true, "big enough"); } }],
     ["Screen reader wording", async () => { user.key($("#end"), "ArrowRight"); await user.pause(); says("#live", "range 0, 6, 1. Ran 6 times: 0, 1, 2, 3, 4, 5."); }],
   ], () => { before = { ...START }; store.set({ ...START, ...LOCKED }); });

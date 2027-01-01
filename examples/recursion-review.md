@@ -7,22 +7,24 @@
 
 There is no project profile, so this assumes the high schoolers in the brief on a laptop or tablet, the standard embed code and no events. The reviewer did not build the page, but had read the brief before opening it, so this was not the blind first look the review asks for.
 
+**Since this review:** every problem below was fixed on 1 January 2027 by the builder, who scanned the page again and used it with simulated touch and keys (kit version 3). Everything after the problems table describes the page as it was before. The verdict stays Not ready until someone who did not fix it reviews it again.
+
 ## Problems
 
 In the order learners would feel them. Those marked "access" stop the page being ready.
 
 | Problem, as a learner would meet it | Suggested fix | Status |
 | --- | --- | --- |
-| Pressing Back first hides the line that says what to drag. Nothing else invites a first change | Keep the line until a setting changes | open |
-| Access: someone using a screen reader on a tablet or phone probably cannot move the print line, so never reaches the aha. The line says "Up and Down to move it", which needs a keyboard. Pressing it picks it up, but the places to put it are invisible to a screen reader. Found in the accessibility tree, not on a device | While a line is picked up, make each free place a real button, such as "Put print(n) below the call" | open |
-| Someone using only keys can pick the line up with Enter, but then cannot reach a place to put it. The arrow keys do work | The same fix | open |
-| Access: a screen reader does not announce new controls. The stop line opens earlier in the order than the spare line that unlocked it, so it is easy to miss. New names are silent too | Add a short line to the announcement, such as "You can now cross out the stop line" | open |
-| Access: while walking, the parts still to come are very faint: labels such as "n = 1" at 1.8 when text needs 4.5, and bar outlines at 2.1 when shapes need 3. In light mode the stripes that mean "waiting" are 2.0, and the dashed outline of an empty place is 1.7 | Use readable colours with dashes or outlines, not fading, and darken the stripes and the dashed outline | open |
-| Access: using only keys, pressing Back to the first moment or Forward to the last switches that button off, and the focus outline vanishes. Tab does carry on from the same place | Keep the button focusable and let it do nothing, or move focus to the other button | open |
-| Access: on a phone, bigger runs continue off the right edge, which is the side the aha is on. Walking does not bring the current moment into view: at 320 pixels wide with a start of 6, late moments happen out of sight | Scroll the chart to follow the current moment, and show that there is more to the right | open |
-| Access: on a phone, the less and more buttons for the starting number cover the spare print line as it arrives, so a tap meant for it can press "more" | Put the buttons where they cover nothing | open |
-| When a call finishes and no print line is below the call, the empty place is lit as the line now running | Light the end of the function, or nothing | open |
-| On a light web page, a learner whose device is set to dark sees a black box | Add `data-theme="light"` to the embed code if the site is always light | open |
+| Pressing Back first hides the line that says what to drag. Nothing else invites a first change | Keep the line until a setting changes | fixed, not reviewed again |
+| Access: someone using a screen reader on a tablet or phone probably cannot move the print line, so never reaches the aha. The line says "Up and Down to move it", which needs a keyboard. Pressing it picks it up, but the places to put it are invisible to a screen reader. Found in the accessibility tree, not on a device | While a line is picked up, make each free place a real button, such as "Put print(n) below the call" | fixed, not reviewed again |
+| Someone using only keys can pick the line up with Enter, but then cannot reach a place to put it. The arrow keys do work | The same fix | fixed, not reviewed again |
+| Access: a screen reader does not announce new controls. The stop line opens earlier in the order than the spare line that unlocked it, so it is easy to miss. New names are silent too | Add a short line to the announcement, such as "You can now cross out the stop line" | fixed, not reviewed again |
+| Access: while walking, the parts still to come are very faint: labels such as "n = 1" at 1.8 when text needs 4.5, and bar outlines at 2.1 when shapes need 3. In light mode the stripes that mean "waiting" are 2.0, and the dashed outline of an empty place is 1.7 | Use readable colours with dashes or outlines, not fading, and darken the stripes and the dashed outline | fixed, not reviewed again |
+| Access: using only keys, pressing Back to the first moment or Forward to the last switches that button off, and the focus outline vanishes. Tab does carry on from the same place | Keep the button focusable and let it do nothing, or move focus to the other button | fixed, not reviewed again |
+| Access: on a phone, bigger runs continue off the right edge, which is the side the aha is on. Walking does not bring the current moment into view: at 320 pixels wide with a start of 6, late moments happen out of sight | Scroll the chart to follow the current moment, and show that there is more to the right | fixed, not reviewed again |
+| Access: on a phone, the less and more buttons for the starting number cover the spare print line as it arrives, so a tap meant for it can press "more" | Put the buttons where they cover nothing | fixed, not reviewed again |
+| When a call finishes and no print line is below the call, the empty place is lit as the line now running | Light the end of the function, or nothing | fixed, not reviewed again |
+| On a light web page, a learner whose device is set to dark sees a black box | Add `data-theme="light"` to the embed code if the site is always light | fixed, not reviewed again |
 
 ## What the scan found
 

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What happens on the way back?</title>
 <script id="kit-head">
-/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the device. ===== */
+/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the page it is embedded in, then the device. ===== */
 (() => {
   const root = document.documentElement, ask = new URLSearchParams(location.search), device = matchMedia("(prefers-color-scheme: dark)");
-  const fixed = [ask.get("theme"), root.dataset.defaultTheme].find(t => t === "light" || t === "dark");
+  const fixed = [ask.get("theme"), root.dataset.defaultTheme, ask.get("page")].find(t => t === "light" || t === "dark");
   const apply = () => { root.dataset.theme = fixed || (device.matches ? "dark" : "light"); };
   apply(); device.addEventListener("change", apply);
   if (parent !== window) root.classList.add("embedded");
@@ -35,7 +35,7 @@ main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
 svg { display: block; width: 100%; height: auto; }
 svg text { fill: currentColor; }
 button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); min-height: 44px; padding: 6px 16px; cursor: pointer; }
-button:disabled { opacity: .45; cursor: default; }
+button:disabled, button[aria-disabled="true"] { opacity: .45; cursor: default; }
 button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -43,6 +43,9 @@ button.link { background: none; border: 0; text-decoration: underline; color: va
   border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
 .steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
+.steps-home { display: inline-flex; align-items: center; min-width: 102px; min-height: 54px; vertical-align: middle; }
+.steps-home .steps { position: static; }
+.scrub.stepping { box-shadow: inset 0 0 0 2px currentColor; border-radius: var(--round); }
 .steps button { min-width: 44px; padding: 0; font: 700 24px/1 var(--font); color: var(--ink); }
 .grab { cursor: grab; touch-action: pan-y; }
 .grab.dragging { cursor: grabbing; }
@@ -60,7 +63,7 @@ svg { overflow: visible; }
 <style>
 /* ===== THIS EXPLORABLE'S STYLES ===== */
 /* Ideas: a call (blue), waiting (stripes), printing (orange), the error (red). */
-:root { --call: #2f6db5; --call-fill: #dbe8f7; --wait: #8ea6c4; --print: #a14a08; --print-fill: #fdf0dc; --err: #b3261e;
+:root { --call: #2f6db5; --call-fill: #dbe8f7; --wait: #55749b; --print: #a14a08; --print-fill: #fdf0dc; --err: #b3261e;
   --band: rgba(0, 0, 0, .06); --now: rgba(47, 109, 181, .13); }
 :root[data-theme="dark"] { --call: #86b6f0; --call-fill: #1c3150; --wait: #5f7fa6; --print: #f3a65a; --print-fill: #3b2913; --err: #ff8a80;
   --band: rgba(255, 255, 255, .08); --now: rgba(134, 182, 240, .16); }
@@ -75,34 +78,40 @@ code, .mono { font-family: var(--mono); }
 .code .slot { min-height: 46px; }
 .code .tall { min-height: 44px; }
 .code .line.now { background: var(--now); box-shadow: inset 4px 0 0 var(--ink); }
-.slot.empty::before { content: ""; display: block; width: 9.6ch; height: 36px; border: 2px dashed var(--line); border-radius: 7px; }
-.slot.target, .tray-box.target { outline: 2px dashed var(--print); outline-offset: 1px; cursor: pointer; }
+.slot.empty::before { content: ""; display: block; width: 9.6ch; height: 36px; border: 2px dashed var(--soft); border-radius: 7px; }
+.slot.asking::before { display: none; }
+.put { order: -1; color: var(--print); border: 2px dashed var(--print); background: var(--bg); }
+.slot.target, .tray-box.target { outline: 2px dashed var(--print); outline-offset: -1px; cursor: pointer; }
 .tile { font: 700 20px/1 var(--mono); color: var(--print); background: var(--print-fill);
   border: 2px solid var(--print); border-radius: 7px; min-height: 44px; padding: 4px 10px; cursor: grab; touch-action: none;
   position: relative; z-index: 1; user-select: none; -webkit-user-select: none; }
 .tile.dragging { z-index: 5; cursor: grabbing; box-shadow: 0 6px 18px rgba(0, 0, 0, .28); }
 .tile.back { transition: transform .25s ease-out; }
-.tile[aria-pressed="true"] { outline: 3px solid var(--print); outline-offset: 3px; }
+.tile[aria-pressed="true"] { outline: 3px solid var(--print); outline-offset: 0; }
 .sway { animation: sway 1.1s ease-in-out .6s 1; }
 @keyframes sway { 25% { transform: translateY(7px); } 60% { transform: translateY(-5px); } }
 #stop { font: inherit; color: inherit; background: none; border: 2px solid transparent; border-radius: 7px; padding: 2px 6px; margin-left: -8px; min-height: 44px; }
 #stop:disabled { opacity: 1; cursor: default; }
-#stop:not(:disabled) { border-color: var(--line); border-style: dashed; }
+#stop:not(:disabled) { border-color: var(--soft); border-style: dashed; }
 #stop.crossed { text-decoration: line-through 3px var(--err); color: var(--soft); }
 #paused { font: 15px/1.2 var(--font); color: var(--soft); }
 #start { color: var(--ink); }
 .side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; padding-top: 30px; }
-.tray-box { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 12px; border: 2px dashed var(--line); border-radius: 10px; color: var(--soft); font-size: 16px; }
+.tray-box { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 12px; border: 2px dashed var(--soft); border-radius: 10px; color: var(--soft); font-size: 16px; }
 #tray { display: flex; gap: 8px; min-height: 44px; min-width: 130px; align-items: center; }
 #error { margin: 0; font-size: 16px; }
 #error code { color: var(--err); font-weight: 700; }
-#chart-wrap { overflow-x: auto; margin-top: 4px; }
+/* The shadows appear only at an edge that has more chart beyond it. */
+#chart-wrap { overflow-x: auto; margin-top: 4px; background:
+  linear-gradient(to right, var(--bg) 40%, transparent) 0 0 / 48px 100% no-repeat local, linear-gradient(to left, var(--bg) 40%, transparent) 100% 0 / 48px 100% no-repeat local,
+  linear-gradient(to right, var(--soft), transparent) 0 0 / 16px 100% no-repeat scroll, linear-gradient(to left, var(--soft), transparent) 100% 0 / 16px 100% no-repeat scroll; }
 #chart { display: block; }
 .label { font-size: 14px; font-weight: 700; text-anchor: end; fill: var(--call); }
-.later { opacity: .4; }
+.pin { fill: var(--bg); }
+.label.later { fill: var(--soft); font-weight: 400; }      /* still to come: lighter and dashed, but always readable */
 .fill { fill: var(--call-fill); }
 .edge { fill: none; stroke: var(--call); stroke-width: 2; }
-.ghost { fill: none; stroke: var(--call); stroke-width: 1.5; stroke-dasharray: 3 4; opacity: .5; }
+.ghost { fill: none; stroke: var(--call); stroke-width: 1.5; stroke-dasharray: 3 4; }
 .stripe { stroke: var(--wait); stroke-width: 2.5; }
 .wait-bg { fill: var(--call-fill); }
 .wait-text { font-size: 13px; text-anchor: middle; fill: var(--soft); }
@@ -111,8 +120,8 @@ code, .mono { font-family: var(--mono); }
 .dot-n { font: 700 13px var(--font); text-anchor: middle; fill: var(--bg); }
 .out-box { fill: var(--print-fill); stroke: var(--print); stroke-width: 2; }
 .out-n { font: 700 16px var(--mono); text-anchor: middle; fill: var(--print); }
-.pr.later .dot { fill: none; stroke: var(--print); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: .6; }
-.pr.later .dot-n { fill: var(--print); opacity: .6; }
+.pr.later .dot { fill: none; stroke: var(--print); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.pr.later .dot-n { fill: var(--print); font-weight: 400; }
 .pr.later .drop, .pr.later .out-box, .pr.later .out-n { display: none; }
 #prints.slide .pr { transition: transform .4s ease-in-out; }
 .band { fill: var(--band); }
@@ -130,6 +139,7 @@ code, .mono { font-family: var(--mono); }
 #try { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 6px; }
 #try ul { padding-left: 1.2em; margin: 6px 0; }
 #try li { margin: 4px 0; }
+.walk { margin-bottom: 10px; }
 @media (max-width: 560px) { .code, .tile { font-size: 17px; } .side { padding-top: 0; } }
 </style>
 </head>
@@ -144,7 +154,7 @@ code, .mono { font-family: var(--mono); }
       <div class="line in slot" id="slot-above" data-place="above" data-line="above"></div>
       <div class="line in" data-line="call"><span>dive(n - 1)</span><span id="paused"></span></div>
       <div class="line in slot" id="slot-below" data-place="below" data-line="below"></div>
-      <div class="line tall">dive(<span id="start"></span>)</div>
+      <div class="line tall">dive(<span id="start" data-steps-at="steps"></span>)<span id="steps" class="steps-home"></span></div>
     </div>
     <div class="side">
       <div class="tray-box" id="tray-box" data-place="tray" hidden><span>Spare</span><div id="tray"></div></div>
@@ -158,7 +168,7 @@ code, .mono { font-family: var(--mono); }
         <linearGradient id="fade-g" gradientUnits="userSpaceOnUse" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
         <mask id="fade" maskUnits="userSpaceOnUse" x="0" y="0" width="6000" height="1000"><rect width="6000" height="1000" fill="url(#fade-g)"/></mask>
       </defs>
-      <g id="under"></g><g id="bars"></g><g id="over"></g><g id="prints"></g>
+      <g id="under"></g><g id="bars"></g><g id="over"></g><g id="prints"></g><g id="pinned"></g>
     </svg>
   </div>
   <p id="said" class="sr"></p>
@@ -242,7 +252,7 @@ function lineAt(m, i) {
   if (t.kind === "start") return "def";
   if (t.kind === "print") return t.slot;
   if (t.kind === "error") return "call";
-  return t.n === 0 ? "stop" : "below";
+  return t.n === 0 ? "stop" : m.prints.some(p => p.slot === "below") ? "below" : null;   /* an empty place is never lit */
 }
 
 /* Columns needed by the longest run this arrangement of tiles can make, so bars keep their size when n changes. */
@@ -258,7 +268,7 @@ if (typeof module !== "undefined") module.exports = { START, DRAWN, ERROR, slots
 const EVENTS = null;
 </script>
 
-<script id="kit" data-version="2">
+<script id="kit" data-version="3">
 /* ===== KIT: keep. Each function is described in references/patterns.md ===== */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -292,6 +302,11 @@ function onDrag(el, { start = () => {}, move, end = () => {} }) {
     from = e; el.classList.add("dragging");
     try { el.setPointerCapture(e.pointerId); } catch {}
   });
+  /* Browsers ignore touch-action on a shape inside a drawing, and take the finger for scrolling. It has to be on the drawing. */
+  let root = el;
+  while (root.ownerSVGElement) root = root.ownerSVGElement;
+  const touch = getComputedStyle(el).touchAction, want = touch === "auto" ? "pan-y" : touch;
+  if (root.style.touchAction !== "none") root.style.touchAction = want;
   const stop = e => { if (from) { from = null; el.classList.remove("dragging"); end(e); } };
   el.addEventListener("pointermove", e => { if (from) e.buttons ? move(e, from) : stop(e); });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, stop);
@@ -338,10 +353,18 @@ addEventListener("DOMContentLoaded", () => {
     parent.postMessage({ explorable: "height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
 });
 
-/* Less and more buttons beside el, for people who can tap or click but not drag. Returns { toggle, hide }. */
+/* Turns a button off without losing the keyboard's place, which the disabled attribute does. isOff() tells you. */
+function setOff(button, off) { button.setAttribute("aria-disabled", String(!!off)); }
+function isOff(button) { return button.disabled || button.getAttribute("aria-disabled") === "true"; }
+document.addEventListener("click", e => {
+  if (e.target.closest?.('button[aria-disabled="true"]')) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+/* Less and more buttons for el, for people who can tap or click but not drag. Returns { toggle, hide }.
+   They appear in the element named by data-steps-at, where the page keeps room for them, or else just below el. */
 function stepButtons(el, { less, more, name }) {
   let box;
-  const hide = () => { box?.remove(); box = null; };
+  const hide = () => { box?.remove(); box = null; el.classList.remove("stepping"); };
   const show = () => {
     box = document.createElement("span");
     box.className = "steps"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Change " + name());
@@ -352,6 +375,9 @@ function stepButtons(el, { less, more, name }) {
       b.onclick = go;
       box.append(b);
     }
+    el.classList.add("stepping");
+    const home = document.getElementById(el.dataset.stepsAt);
+    if (home) { home.append(box); return; }
     el.after(box);
     box.style.top = el.offsetTop + el.offsetHeight + 4 + "px";
     const left = el.offsetLeft + (el.offsetWidth - box.offsetWidth) / 2;
@@ -403,8 +429,14 @@ function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text
   };
 }
 
-/* Says something to screen readers. Call it from onSettle, never on every change. */
-function announce(message) { $("#live").textContent = message; }
+/* Says something to screen readers. Call it from onSettle, never on every change. news lists what has just arrived,
+   such as a new control or a name. Saying the same message again with no news keeps the last news from being cut off. */
+let lastSaid = "";
+function announce(message, news = []) {
+  if (message === lastSaid && !news.length) return;
+  lastSaid = message;
+  $("#live").textContent = [message, ...news].join(" ");
+}
 
 /* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
 function seeded(seed) {
@@ -422,7 +454,7 @@ const user = {
     for (let i = 0; i < times; i++) el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
   },
   press(el) {
-    if (el.disabled || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
+    if (isOff(el) || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   },
   tap(el) {
@@ -463,7 +495,7 @@ async function runChecks(checks, fresh) {
 
 <script id="view">
 /* VIEW. render() draws the whole screen from the state. walk is the moment being shown, or null for the finished run. */
-const LOCKED = { walk: null, deep: false, changed: false,
+const LOCKED = { walk: null, deep: false, changed: false, moved: false,
   used: { main: false, n: false, spare: false },
   open: { start: false, spare: false, stop: false },
   named: { recursion: false, stack: false, base: false } };
@@ -479,7 +511,7 @@ store.set = patch => {
     if (changes.includes("main")) used.main = true;
     if (changes.includes("n")) used.n = true;
     if (changes.includes("spare") && patch.spare !== "tray") used.spare = true;
-    patch = { walk: null, deep: false, changed: true, used, ...patch };
+    patch = { walk: null, deep: false, changed: true, moved: true, used, ...patch };
   }
   plainSet(patch);
 };
@@ -494,6 +526,13 @@ for (const t of ["main", "spare"]) {
   const el = document.createElement("button");
   el.className = "tile"; el.id = "tile-" + t; el.dataset.tile = t; el.textContent = "print(n)";
   TILE[t] = el;
+}
+/* Real buttons for the free places while a tile is picked up, so a screen reader or a keyboard can put it down too. */
+const WHERE = { above: "above the call", below: "below the call", tray: "in the spare tray" }, PUT = {};
+for (const p in PLACE) {
+  const b = PUT[p] = document.createElement("button");
+  b.className = "put"; b.id = "put-" + p; b.hidden = true; b.textContent = "Put here"; b.setAttribute("aria-label", "Put here, " + WHERE[p]);
+  PLACE[p].append(b);
 }
 const drawStart = scrubber($("#start"), { store, key: "n", min: 0, max: 6, label: "Starting number", locked: () => !store.get().open.start });
 
@@ -530,11 +569,14 @@ function render(s) {
     if (el.parentElement !== box) { const had = document.activeElement === el; box.append(el); if (had) el.focus(); }
     el.hidden = t === "spare" && !s.open.spare;
     el.setAttribute("aria-pressed", String(selected === t));
-    el.setAttribute("aria-label", `print(n), ${s[t] === "tray" ? "in the spare tray" : s[t] + " the call"}. Up and Down to move it.`);
+    el.setAttribute("aria-label", `print(n), ${s[t] === "tray" ? "in the spare tray" : s[t] + " the call"}. ${selected === t ? "Picked up." : "Press to pick it up, or use Up and Down to move it."}`);
   }
-  TILE.main.classList.toggle("sway", !s.changed);
+  TILE.main.classList.toggle("sway", !s.moved);
   for (const p of ["above", "below"]) PLACE[p].classList.toggle("empty", !holder(s, p));
-  for (const p in PLACE) PLACE[p].classList.toggle("target", !!selected && p !== s[selected]);
+  for (const p in PUT) {
+    PUT[p].hidden = !(selected && p !== s[selected] && (p === "tray" ? s.open.spare : !holder(s, p)));
+    for (const name of ["asking", "target"]) PLACE[p].classList.toggle(name, !PUT[p].hidden);
+  }
   const tray = $("#tray-box");
   if (tray.hidden && s.open.spare) tray.classList.add("arrived");
   tray.hidden = !s.open.spare;
@@ -554,8 +596,8 @@ function render(s) {
   $("#error").innerHTML = m.error && w === last ? `<code>${ERROR}</code><br>About 1,000 calls started. None finished.` : "";
   $("#said").textContent = summary(s, m);
 
-  $("#back").disabled = w === 0;
-  $("#forward").disabled = w === last;
+  setOff($("#back"), w === 0);
+  setOff($("#forward"), w === last);
   const marker = $("#marker"), frac = last ? w / last : 1;
   $("#ticks").innerHTML = m.moments.map((_, i) => `<span class="tick" style="left: calc(14px + (100% - 28px) * ${last ? i / last : 1})"></span>`).join("");
   $("#marker .thumb").style.left = `calc(14px + (100% - 28px) * ${frac})`;
@@ -566,8 +608,12 @@ function render(s) {
   $("#all").hidden = s.open.start && s.open.spare && s.open.stop;
   $("#try").hidden = !s.open.stop;
   for (const k in s.named) $("#name-" + k).hidden = !s.named[k];
-  $("#hint").style.visibility = s.changed ? "hidden" : "";
+  $("#hint").style.visibility = s.moved ? "hidden" : "";     /* stays until a setting changes, whatever else is pressed */
 }
+
+/* The names of the calls stay at the left edge while the chart scrolls. */
+function pin() { $("#pinned").setAttribute("transform", `translate(${$("#chart-wrap").scrollLeft} 0)`); }
+$("#chart-wrap").addEventListener("scroll", pin);
 
 function drawChart(s, m, w, walking) {
   const wrap = $("#chart-wrap"), svg = $("#chart"), room = wrap.clientWidth || 860;
@@ -586,16 +632,16 @@ function drawChart(s, m, w, walking) {
 
   let under = `<text class="quiet" x="${X(cols)}" y="${TOP - 8}" text-anchor="end">time \u2192</text>`;
   if (walking) under += `<rect class="band" x="${X(sc)}" y="${TOP - 4}" width="${cw}" height="${outY + 20 - TOP}"/>`;
-  under += `<text class="quiet" x="${G - 8}" y="${outY + 5}" text-anchor="end">printed</text>`;
   if (!m.prints.length) under += `<text id="none" class="quiet" x="${X(0) + 4}" y="${outY + 5}">Nothing printed</text>`;
   $("#under").innerHTML = under;
 
-  let bars = "";
+  let bars = "", pinned = `<rect class="pin" width="${G - 2}" height="${H}"/><text class="quiet" x="${G - 8}" y="${outY + 5}" text-anchor="end">printed</text>`;
   m.calls.forEach((c, d) => {
     const y = TOP + d * RH, x1 = X(col(c.start)) + 1, closed = c.end !== null;
     const x2 = closed ? X(col(c.end) + 1) - 1 : X(col(err));
     const begun = c.start <= w, done = closed && c.end <= w, xs = done ? x2 : Math.min(x2, X(sc + 1) - 1);
-    bars += `<g class="call" data-n="${c.n}"><text class="label${begun ? "" : " later"}" x="${G - 8}" y="${y + BH / 2 + 5}">n = ${fmt(c.n)}</text>`;
+    bars += `<g class="call" data-n="${c.n}">`;
+    pinned += `<text class="label${begun ? "" : " later"}" x="${G - 8}" y="${y + BH / 2 + 5}">n = ${fmt(c.n)}</text>`;
     bars += `<path class="ghost" d="${edge(x1, x2, y, closed)}"/>`;
     if (begun) {
       bars += `<rect class="fill" x="${x1}" y="${y}" width="${xs - x1}" height="${BH}"/>`;
@@ -613,6 +659,7 @@ function drawChart(s, m, w, walking) {
   });
   const barsEl = $("#bars");
   barsEl.innerHTML = bars;
+  $("#pinned").innerHTML = pinned;
   if (s.stop) barsEl.removeAttribute("mask");
   else {
     barsEl.setAttribute("mask", "url(#fade)");
@@ -655,11 +702,14 @@ function drawChart(s, m, w, walking) {
     out.setAttribute("y", outY - 14); outN.setAttribute("y", outY + 6); outN.textContent = fmt(p.n);
   }
   for (const g of [...box.children]) if (!keep.has(g.dataset.id)) g.remove();
+  if (walking && W > room) wrap.scrollLeft = X(sc) + cw / 2 - (room + G) / 2;     /* keep the moment being shown in view */
+  pin();
 }
 
+const ARRIVED = { start: "You can now change the starting number.", spare: "There is now a spare print line.", stop: "You can now cross out the stop line." };
 /* Runs when the learner pauses. New controls and names wait until they also let go, so nothing moves under a drag. */
 function settled(s) {
-  const m = run(s), walking = s.walk !== null, w = shownOf(s, m), patch = {};
+  const m = run(s), walking = s.walk !== null, w = shownOf(s, m), patch = {}, news = [];
   if (!store.isHeld()) {
     const open = { ...s.open }, named = { ...s.named };
     if (s.used.main) open.start = true;
@@ -670,8 +720,10 @@ function settled(s) {
     if (!s.stop) named.base = true;
     if (JSON.stringify(open) !== JSON.stringify(s.open)) patch.open = open;
     if (JSON.stringify(named) !== JSON.stringify(s.named)) patch.named = named;
+    for (const k in open) if (open[k] && !s.open[k]) news.push(ARRIVED[k]);
+    for (const k in named) if (named[k] && !s.named[k]) news.push($("#name-" + k).textContent);
   }
-  announce(walking ? momentWords(m, w) : summary(s, m));
+  announce(walking ? momentWords(m, w) : summary(s, m), news);
   if (Object.keys(patch).length) store.set(patch);
 }
 
@@ -738,6 +790,7 @@ for (const t of ["main", "spare"]) {
     if (performance.now() - draggedAt < 400) return;
     selected = selected === t ? null : t;
     render(store.get());
+    if (selected) announce("Picked up. Choose where to put it.");
   });
   el.addEventListener("keydown", e => {
     if (e.key === "Escape" && selected) { selected = null; render(store.get()); return; }
@@ -751,14 +804,16 @@ for (const t of ["main", "spare"]) {
 }
 for (const p in PLACE) PLACE[p].addEventListener("click", () => {
   if (!selected) return;
-  if (!place(selected, p)) { selected = null; render(store.get()); }
+  const t = selected;
+  if (!place(t, p)) { selected = null; render(store.get()); }
+  TILE[t].focus();
 });
 
 $("#stop").onclick = () => store.set({ stop: !store.get().stop });
 $("#reset").onclick = () => {
   const s = store.get();
   selected = null;
-  store.set({ ...START, walk: null, deep: false, changed: false, used: s.used });
+  store.set({ ...START, walk: null, deep: false, changed: false, moved: false, used: s.used });
   TILE.main.focus();
 };
 $("#all").onclick = () => { store.set({ open: { start: true, spare: true, stop: true } }); $("#start").focus(); };
@@ -770,7 +825,7 @@ render(store.get());
 /* CHECKS. One per behaviour map row, plus the invitations, unlocking and access. Expected values come from the brief, never from model(). */
 /* SCENES: the busiest moments, so the accessibility scan sees more than the opening view. */
 const SCENES = {
-  "everything open, all names": () => store.set({ open: { start: true, spare: true, stop: true }, n: 6, spare: "above", named: { recursion: true, stack: true, base: true } }),
+  "everything open, all names": () => store.set({ open: { start: true, spare: true, stop: true }, n: 6, spare: "below", named: { recursion: true, stack: true, base: true } }),
   "a tile picked up by pressing": () => user.press(TILE.main),
   "walking, part way": async () => { user.press(TILE.main); setWalk(5); },
   "the error": () => store.set({ stop: false }),
@@ -828,7 +883,7 @@ if (location.hash === "#check") {
     ["Row 6, Forward to the end", async () => {
       dragTo("main", "below"); user.drag(marker, -3000); for (let i = 0; i < 3; i++) user.press($("#forward"));
       const seen = [];
-      while (!$("#forward").disabled) { user.press($("#forward")); seen.push(view()); }
+      while (!isOff($("#forward"))) { user.press($("#forward")); seen.push(view()); }
       same(seen, [
         { paused: "paused here: 3 2 1", out: "", closed: 1 },
         { paused: "paused here: 3 2", out: "1", closed: 1 },
@@ -841,16 +896,16 @@ if (location.hash === "#check") {
     ["Row 7, Back retraces the moments", () => {
       dragTo("main", "below"); user.drag(marker, -3000);
       const forward = [view()];
-      while (!$("#forward").disabled) { user.press($("#forward")); forward.push(view()); }
+      while (!isOff($("#forward"))) { user.press($("#forward")); forward.push(view()); }
       const backward = [view()];
-      while (!$("#back").disabled) { user.press($("#back")); backward.push(view()); }
+      while (!isOff($("#back"))) { user.press($("#back")); backward.push(view()); }
       same(backward, forward.reverse(), "moments in reverse"); same(output(), "", "output removed"); }],
     ["Row 8, walk with print above", () => {
       user.key(marker, "Home"); same(started(), 1, "first moment");
       while (started() < 4) user.press($("#forward"));
       same(output(), "3 2 1", "output complete when n = 0 starts"); same(closed(), 0, "none finished yet");
       const finishing = [];
-      while (!$("#forward").disabled) { user.press($("#forward")); finishing.push([closed(), output()]); }
+      while (!isOff($("#forward"))) { user.press($("#forward")); finishing.push([closed(), output()]); }
       same(finishing, [[1, "3 2 1"], [2, "3 2 1"], [3, "3 2 1"], [4, "3 2 1"]], "four bars finish without printing"); }],
     ["Row 9, start 4 with print below", async () => {
       dragTo("main", "below"); await user.pause();
@@ -887,7 +942,7 @@ if (location.hash === "#check") {
     ["Row 20, walk with the stop line crossed out", () => {
       everything(); user.press($("#stop")); user.key(marker, "Home");
       const seen = [[started(), paused(), $("#error").textContent]];
-      while (!$("#forward").disabled) { user.press($("#forward")); seen.push([started(), paused(), $("#error").textContent]); }
+      while (!isOff($("#forward"))) { user.press($("#forward")); seen.push([started(), paused(), $("#error").textContent]); }
       const end = seen.pop();
       same(seen.map(v => v[0]), [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8], "bars open one at a time");
       same(seen.map(v => v[1]), ["", "", "paused here: 3", "paused here: 3", "paused here: 3 2", "paused here: 3 2", "paused here: 3 2 1", "paused here: 3 2 1",
@@ -924,17 +979,30 @@ if (location.hash === "#check") {
       user.key(TILE.main, "ArrowUp"); same(placeOf("main"), "below", "main cannot enter a full slot"); }],
     ["Keyboard: Left and Right change the start and the marker", () => {
       everything(); user.key($("#start"), "ArrowLeft"); same(calls(), [2, 1, 0], "start 2");
-      user.key(marker, "ArrowLeft"); same($("#forward").disabled, false, "marker moved back"); user.key(marker, "ArrowRight"); same($("#forward").disabled, true, "marker at the end"); }],
+      user.key(marker, "ArrowLeft"); same(isOff($("#forward")), false, "marker moved back"); user.key(marker, "ArrowRight"); same(isOff($("#forward")), true, "marker at the end"); }],
     ["Keyboard: the stop line is a button", () => { everything(); same($("#stop").tagName, "BUTTON", "stop line"); user.press($("#stop")); same($("#stop").getAttribute("aria-pressed"), "true", "crossed out"); }],
     ["Touch: targets at least 44 pixels", () => {
       const r0 = $("#all").getBoundingClientRect(); same(r0.height >= 43.9 && r0.width >= 43.9, true, "Show everything size");
       everything(); user.press($("#back"));
       for (const el of [TILE.main, TILE.spare, $("#stop"), $("#start"), $("#back"), $("#forward"), marker, PLACE.above, PLACE.below, PLACE.tray, $("#reset")]) {
         const r = el.getBoundingClientRect(); same(Math.min(r.width, r.height) >= 43.9, true, `${el.id || el.textContent} size`); } }],
-    ["Screen reader: after a change", async () => { dragTo("main", "below"); await user.pause(); same($("#live").textContent, "dive 3, print below the call. 4 calls. Printed 1, 2, 3.", "announcement"); }],
+    ["Screen reader: after a change", async () => { dragTo("main", "below"); await user.pause(); says("#live", "dive 3, print below the call. 4 calls. Printed 1, 2, 3."); }],
     ["Screen reader: while walking", async () => {
       dragTo("main", "below"); user.key(marker, "Home"); for (let i = 0; i < 5; i++) user.press($("#forward"));
-      await user.pause(); same($("#live").textContent, "n is 1, prints 1. Paused: 3, 2.", "announcement"); }],
+      await user.pause(); says("#live", "n is 1, prints 1. Paused: 3, 2."); }],
+    ["Screen reader: arrivals are announced", async () => { dragTo("main", "below"); await user.pause(1000);
+      says("#live", "You can now change the starting number."); says("#live", "A function calling itself is recursion."); }],
+    ["Picking up and putting down with buttons", () => {
+      user.press(TILE.main); shown("#put-below", true); shown("#put-above", false); shown("#put-tray", false); says("#live", "Choose where to put it");
+      user.press($("#put-below")); same(placeOf("main"), "below", "print line"); same(output(), "1 2 3", "output"); same(document.activeElement, TILE.main, "focus on the tile"); shown("#put-above", false);
+      everything(); user.press(TILE.spare); shown("#put-above", true); shown("#put-below", false); }],
+    ["Back leaves the opening line, and keeps the keyboard's place", () => { $("#back").focus(); for (let i = 0; i < 12; i++) $("#back").click();
+      same($("#hint").style.visibility, "", "hint still there"); same(document.activeElement, $("#back"), "focus"); same(started(), 1, "first moment"); }],
+    ["Only free places light up for a picked-up line", () => { everything(); user.press(TILE.spare); same($$(".target").map(e => e.id), ["slot-below"], "lit places"); }],
+    ["A chart too wide for the screen follows the walk and keeps its labels", () => { $("#chart-wrap").style.width = "300px"; everything(); setN(6); user.press($("#back")); user.press($("#forward")); user.press($("#back"));
+      const box = $("#chart-wrap").getBoundingClientRect(), band = $(".band").getBoundingClientRect(), label = $("#pinned .label").getBoundingClientRect(); $("#chart-wrap").style.width = "";
+      same(box.width > 290 && band.left >= box.left && band.right <= box.right + 1, true, "the moment is in view"); same(label.left >= box.left, true, "the labels are in view"); }],
+    ["An empty place is never lit", () => { user.key(marker, "Home"); while (!isOff($("#forward"))) { same($$(".slot.empty.now").length, 0, "lit empty places"); user.press($("#forward")); } same($$(".slot.empty.now").length, 0, "lit empty places"); }],
     ["Screen reader: stop line crossed out", async () => { everything(); user.press($("#stop")); await user.pause(); says("#live", "About 1,000 calls started. None finished."); says("#live", "RecursionError: maximum recursion depth exceeded"); }],
     ["Without colour: stripes, labels, numbers, strike-through", () => {
       same($$("#bars .wait").every(r => r.getAttribute("fill") === "url(#stripes)"), true, "waiting is striped");

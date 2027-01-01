@@ -12,8 +12,9 @@ If you have a browser tool that can run script in a page, do this instead of `sc
 
 3. For each entry in the page's `SCENES`, run `await SCENES["<name>"]()`, wait a second for animations to end, and run axe again.
 4. Repeat with `?theme=dark`, and at 320 pixels wide. At 320, also confirm that `document.documentElement.scrollWidth` is no more than `innerWidth`.
-5. For every element with `role="slider"`: arrow keys change it, and tapping it shows less and more buttons that work, or its `data-tap` names controls that do the same.
-6. For every element with the class `grab`: its `data-tap` names a control that does the same.
-7. Work out the contrast of `--ink`, `--soft`, `--focus` and the idea colours against `--bg` in both themes. Text needs 4.5 and shapes need 3.
+5. For every element with `role="slider"`: arrow keys change it, and tapping it shows less and more buttons that work and cover nothing, or its `data-tap` names controls that do the same.
+6. For every element with the class `grab`: its `data-tap` names a control that does the same. `getComputedStyle(...).touchAction` is not `auto` on it, or on the whole drawing if it is a shape in one.
+7. Work out the contrast of `--ink`, `--soft`, `--focus` and the idea colours against `--bg` in both themes. Text needs 4.5 and shapes need 3. Include colours the page named itself, and multiply in the `opacity` of anything faded.
+8. Press every button until it disappears or switches off. `document.activeElement` must not become the `body`, or a disabled button.
 
 In the report, say the scan was done by hand, and list anything you skipped as not checked.

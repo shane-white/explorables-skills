@@ -2,7 +2,7 @@
 name: explorable-build
 description: Builds a working explorable (an interactive that teaches through open exploration) from an agreed design brief, as one HTML file that opens in any browser, and checks it against every row of the brief. Use when a learning designer has an explorable brief and wants it built, or wants changes to an explorable built this way. If there is no brief yet, use explorable-design first. Not for quizzes, tests or graded exercises.
 metadata:
-  version: "0.2"
+  version: "0.3"
 ---
 
 # Explorable build
@@ -69,7 +69,7 @@ Checks cannot see overlapping labels or a dull opening. If you can view the page
 - the opening view, the aha moment, and the busiest and emptiest settings
 - the same at phone width and in dark mode
 - a slow drag from one end of each control to the other
-- the whole page using only the keyboard, then only tapping
+- the whole page using only the keyboard, then only tapping, then dragging with a finger on a touch screen or with touch emulated
 - the page embedded the way the profile says, if it will be
 
 Then play it as a learner who holds each wrong idea in the brief. Does the screen contradict them without their reading anything? Fix what falls short. Compare the opening and aha moments with the sketch.

@@ -19,10 +19,11 @@ Copy [../assets/explorables-embed.js](../assets/explorables-embed.js) into the p
 
 - The script is needed once per page, however many explorables it holds. Both addresses are relative to the page, so use full addresses if the files live elsewhere.
 - Leave out `data-events` unless the profile names Segment.
+- The explorable matches the background behind the `div` when the page loads, unless it was built light only or dark only. Add `data-theme="light"`, `"dark"`, or `"auto"` (the reader's device) to choose. If the page has its own light and dark switch, choose one.
 - It makes a frame inside the `div`, so the page's styles and the explorable's cannot break each other. The frame grows and shrinks to fit.
 - On a page that adds content after loading, such as a single-page app, call `Explorables.mount()` afterwards.
 
-Where the site removes scripts, use a plain frame. It cannot resize itself, so set the height to the tallest the explorable gets at the width of the page:
+Where the site removes scripts, use a plain frame. It cannot resize itself, so set the height to the tallest the explorable gets at the width of the page. It cannot match the page either, so add `?theme=light` to the address if the site is always light:
 
 ```html
 <iframe src="for-loop-explorable.html" title="Where does the loop stop?" style="width:100%;height:640px;border:0"></iframe>

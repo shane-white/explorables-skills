@@ -39,9 +39,14 @@ Take a screenshot:
 
 The model is plain JavaScript with no page access. With Node, copy the contents of `<script id="model">` into a temporary `.cjs` file, `require` it, and compare its results with the source of truth. Without Node, add the comparison to the page's checks, with the expected values written in.
 
+## Touch, keys and screen readers
+
+The page's own checks imitate input inside the page, so they cannot notice the browser taking over a drag. If you have the explorable-review skill, its `scripts/play.mjs` sends real touch, mouse and key input.
+
 ## Writing checks that mean something
 
 - Read the screen (positions, counts, text), not `store.get()`.
 - Use `user.drag` for at least one check per draggable thing, and `user.tap` for one number, since keys, drags and taps take different paths.
 - Wait with `await user.pause()` for anything that appears after the learner pauses or lets go.
+- List moments in `SCENES` that a learner could really reach, including one part way through a walk, where later steps are still to come.
 - Each check starts from the fresh state you pass to `runChecks`, including locked controls and hidden names.

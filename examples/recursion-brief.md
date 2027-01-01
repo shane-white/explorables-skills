@@ -110,7 +110,7 @@ def dive(n):
 - Each slot holds one tile. A tile dropped on a full slot or anywhere else slides back to where it came from.
 - "Show everything" makes all controls available at once.
 - Changing any setting redraws the chart and moves the marker to the last moment.
-- **While walking,** moments up to the marker are drawn solid and later ones as faint outlines. The line of code now running is highlighted. Beside `dive(n - 1)`, "paused here" lists the `n` of every waiting call. Only output printed so far is shown.
+- **While walking,** moments up to the marker are drawn solid and later ones as dashed outlines in quieter colours that can still be read. The line of code now running is highlighted. Beside `dive(n - 1)`, "paused here" lists the `n` of every waiting call. Only output printed so far is shown.
 - Columns shrink so the run fits the page, down to 24 pixels; below that, the chart scrolls sideways.
 
 ## Behaviour map

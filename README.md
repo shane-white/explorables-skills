@@ -32,7 +32,7 @@ The skills follow the open Agent Skills format. Copy the folders inside `skills`
 ## What it needs
 
 - An AI tool that can read and write files.
-- For the accessibility scan: Node 18 or later, and Chrome, Edge or Chromium. Without Node, the review explains how to do it in a browser.
+- For the accessibility scan: Node 18 or later, and Chrome, Edge or Chromium. The tool that tries real touch and key input needs Node 22. Without Node, the review explains how to do it in a browser.
 
 Learners need only a current browser.
 

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Starter</title>
 <script id="kit-head">
-/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the device. ===== */
+/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the page it is embedded in, then the device. ===== */
 (() => {
   const root = document.documentElement, ask = new URLSearchParams(location.search), device = matchMedia("(prefers-color-scheme: dark)");
-  const fixed = [ask.get("theme"), root.dataset.defaultTheme].find(t => t === "light" || t === "dark");
+  const fixed = [ask.get("theme"), root.dataset.defaultTheme, ask.get("page")].find(t => t === "light" || t === "dark");
   const apply = () => { root.dataset.theme = fixed || (device.matches ? "dark" : "light"); };
   apply(); device.addEventListener("change", apply);
   if (parent !== window) root.classList.add("embedded");
@@ -35,7 +35,7 @@ main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
 svg { display: block; width: 100%; height: auto; }
 svg text { fill: currentColor; }
 button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); min-height: 44px; padding: 6px 16px; cursor: pointer; }
-button:disabled { opacity: .45; cursor: default; }
+button:disabled, button[aria-disabled="true"] { opacity: .45; cursor: default; }
 button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
@@ -43,6 +43,9 @@ button.link { background: none; border: 0; text-decoration: underline; color: va
   border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
 .steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
+.steps-home { display: inline-flex; align-items: center; min-width: 102px; min-height: 54px; vertical-align: middle; }
+.steps-home .steps { position: static; }
+.scrub.stepping { box-shadow: inset 0 0 0 2px currentColor; border-radius: var(--round); }
 .steps button { min-width: 44px; padding: 0; font: 700 24px/1 var(--font); color: var(--ink); }
 .grab { cursor: grab; touch-action: pan-y; }
 .grab.dragging { cursor: grabbing; }
@@ -69,7 +72,7 @@ svg { overflow: visible; }
   <!-- ===== THIS EXPLORABLE'S SCREEN: replace ===== -->
   <h1 class="sr">Starter</h1>
   <p id="hint">Drag the number.</p>
-  <p class="sentence">Draw <span id="count"></span> dots.</p>
+  <p class="sentence">Draw <span id="count" data-steps-at="count-steps"></span> dots. <span id="count-steps" class="steps-home"></span></p>
   <svg id="stage" viewBox="0 0 800 120" aria-hidden="true"><g id="dots"></g></svg>
   <p id="readout"></p>
   <div class="row"><button id="reset" hidden>Reset</button></div>
@@ -90,7 +93,7 @@ if (typeof module !== "undefined") module.exports = { START, model };
 const EVENTS = null;
 </script>
 
-<script id="kit" data-version="2">
+<script id="kit" data-version="3">
 /* ===== KIT: keep. Each function is described in references/patterns.md ===== */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -124,6 +127,11 @@ function onDrag(el, { start = () => {}, move, end = () => {} }) {
     from = e; el.classList.add("dragging");
     try { el.setPointerCapture(e.pointerId); } catch {}
   });
+  /* Browsers ignore touch-action on a shape inside a drawing, and take the finger for scrolling. It has to be on the drawing. */
+  let root = el;
+  while (root.ownerSVGElement) root = root.ownerSVGElement;
+  const touch = getComputedStyle(el).touchAction, want = touch === "auto" ? "pan-y" : touch;
+  if (root.style.touchAction !== "none") root.style.touchAction = want;
   const stop = e => { if (from) { from = null; el.classList.remove("dragging"); end(e); } };
   el.addEventListener("pointermove", e => { if (from) e.buttons ? move(e, from) : stop(e); });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, stop);
@@ -170,10 +178,18 @@ addEventListener("DOMContentLoaded", () => {
     parent.postMessage({ explorable: "height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
 });
 
-/* Less and more buttons beside el, for people who can tap or click but not drag. Returns { toggle, hide }. */
+/* Turns a button off without losing the keyboard's place, which the disabled attribute does. isOff() tells you. */
+function setOff(button, off) { button.setAttribute("aria-disabled", String(!!off)); }
+function isOff(button) { return button.disabled || button.getAttribute("aria-disabled") === "true"; }
+document.addEventListener("click", e => {
+  if (e.target.closest?.('button[aria-disabled="true"]')) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
+
+/* Less and more buttons for el, for people who can tap or click but not drag. Returns { toggle, hide }.
+   They appear in the element named by data-steps-at, where the page keeps room for them, or else just below el. */
 function stepButtons(el, { less, more, name }) {
   let box;
-  const hide = () => { box?.remove(); box = null; };
+  const hide = () => { box?.remove(); box = null; el.classList.remove("stepping"); };
   const show = () => {
     box = document.createElement("span");
     box.className = "steps"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Change " + name());
@@ -184,6 +200,9 @@ function stepButtons(el, { less, more, name }) {
       b.onclick = go;
       box.append(b);
     }
+    el.classList.add("stepping");
+    const home = document.getElementById(el.dataset.stepsAt);
+    if (home) { home.append(box); return; }
     el.after(box);
     box.style.top = el.offsetTop + el.offsetHeight + 4 + "px";
     const left = el.offsetLeft + (el.offsetWidth - box.offsetWidth) / 2;
@@ -235,8 +254,14 @@ function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text
   };
 }
 
-/* Says something to screen readers. Call it from onSettle, never on every change. */
-function announce(message) { $("#live").textContent = message; }
+/* Says something to screen readers. Call it from onSettle, never on every change. news lists what has just arrived,
+   such as a new control or a name. Saying the same message again with no news keeps the last news from being cut off. */
+let lastSaid = "";
+function announce(message, news = []) {
+  if (message === lastSaid && !news.length) return;
+  lastSaid = message;
+  $("#live").textContent = [message, ...news].join(" ");
+}
 
 /* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
 function seeded(seed) {
@@ -254,7 +279,7 @@ const user = {
     for (let i = 0; i < times; i++) el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
   },
   press(el) {
-    if (el.disabled || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
+    if (isOff(el) || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
     el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   },
   tap(el) {
