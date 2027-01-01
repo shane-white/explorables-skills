@@ -1,6 +1,7 @@
 # What happens on the way back?: design brief
 
 **Status:** Approved for build, 29 December 2026 (the designer asked for it to be built as it stands, with the recommended answers to the questions below)
+**Set:** on its own
 
 # Part 1: For you to correct
 
@@ -10,11 +11,13 @@
 
 **Setting:** Used alone or in pairs in a browser for 10 to 15 minutes, on a laptop or tablet
 
-## Questions for you
+## What we agreed
 
-1. **Have your learners written functions with a parameter?** Recommended: yes. If not, or if this is for a maths class, I would drop the code and use a drawing that contains smaller copies of itself.
-2. **Is waiting and carrying on the right idea to centre on?** Recommended: yes, because it is easy to miss when recursion is only described as "a function that calls itself". The alternative, how answers are passed back up as in factorial, would suit a follow-on.
-3. **Which language do they use?** Recommended: Python. Another language changes the code on screen and what happens when the calls never stop.
+These were the questions in the first version. The designer took the recommended answers, as the status says.
+
+- **Have your learners written functions with a parameter?** Yes. If not, or if this is for a maths class, I would drop the code and use a drawing that contains smaller copies of itself.
+- **Is waiting and carrying on the right idea to centre on?** Yes, because it is easy to miss when recursion is only described as "a function that calls itself". The alternative, how answers are passed back up as in factorial, would suit a follow-on.
+- **Which language do they use?** Python. Another language changes the code on screen and what happens when the calls never stop.
 
 ## What it looks like
 
@@ -149,8 +152,20 @@ Unless stated, the stop line is on and the marker is at the last moment.
 
 ## Access
 
-- **Keyboard:** Up and Down move a focused print tile between the slots and tray, skipping full ones. Left and Right change the starting number and move the marker. Space or Enter toggles the stop line.
-- **Touch:** targets are at least 44 pixels. Every drag has a press or button alternative.
-- **Screen reader:** after a change settles, it hears "dive 3, print below the call. 4 calls. Printed 1, 2, 3." While walking, it hears the moment and the pile, such as "n is 1, prints 1. Paused: 3, 2." With the stop line off, it hears the count and the error.
+| Control | By keys | By tapping, without dragging | What a screen reader says after a change |
+| --- | --- | --- | --- |
+| Print line and spare print line | Up and Down move the focused tile between the slots and tray, skipping full ones | Tap the tile, then a slot or the tray | "dive 3, print below the call. 4 calls. Printed 1, 2, 3." |
+| Starting number | Left and Right | Tap the number for less and more buttons | The same, with the new number |
+| Back, Forward | Enter or Space | Tap | The moment and the pile, such as "n is 1, prints 1. Paused: 3, 2." |
+| Marker | Left and Right | Tap Back or Forward | The same as Back and Forward |
+| Stop line | Space or Enter | Tap | Crossed out: the count and the error, as in "About 1,000 calls started. None finished. RecursionError: maximum recursion depth exceeded." Restored: the run, as for the print line |
+| Reset, Show everything | Enter or Space | Tap | The run, as for the print line |
+
+- Announcements wait until a change settles.
+- Touch targets are at least 44 pixels.
 - **Without colour:** waiting is striped and labelled where there is room, dots carry their number, the stop line is struck through, and unfinished bars have no right-hand end.
 - **Reduced motion:** the tile does not sway, and dots jump instead of sliding.
+
+## Events
+
+None.
