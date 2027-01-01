@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starter</title>
+<script id="kit-head">
+/* ===== KIT: keep. Light or dark: ?theme= in the address wins, then data-default-theme on <html>, then the device. ===== */
+(() => {
+  const root = document.documentElement, ask = new URLSearchParams(location.search), device = matchMedia("(prefers-color-scheme: dark)");
+  const fixed = [ask.get("theme"), root.dataset.defaultTheme].find(t => t === "light" || t === "dark");
+  const apply = () => { root.dataset.theme = fixed || (device.matches ? "dark" : "light"); };
+  apply(); device.addEventListener("change", apply);
+  if (parent !== window) root.classList.add("embedded");
+  if (parent !== window && ask.has("fit")) root.classList.add("fit");   /* the embed script sizes the frame, so it needs no scrollbar */
+})();
+</script>
+<style id="kit-styles">
+/* ===== KIT STYLES: keep ===== */
+:root {
+  color-scheme: light;
+  --bg: #ffffff; --ink: #222222; --soft: #595959; --line: #c9c9c9; --panel: #f4f4f2; --focus: #1f5fd0;
+  /* One colour per idea, used everywhere that idea appears. */
+  --a: #1b7a3d; --b: #b3261e; --c: #1f5fd0;
+  --font: system-ui, sans-serif; --mono: ui-monospace, Consolas, monospace; --round: 8px;
+}
+:root[data-theme="dark"] { color-scheme: dark;
+  --bg: #17181a; --ink: #ececec; --soft: #b3b3b3; --line: #4b4d52; --panel: #222427; --focus: #8ab4ff;
+  --a: #6fd08c; --b: #ff8a80; --c: #8ab4ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 var(--font); }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+.embedded main { padding: 12px 12px 20px; }
+.fit { overflow-y: hidden; }
+svg { display: block; width: 100%; height: auto; }
+svg text { fill: currentColor; }
+button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); min-height: 44px; padding: 6px 16px; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+button.link { background: none; border: 0; text-decoration: underline; color: var(--soft); padding: 6px 4px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.scrub { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; font-weight: 700;
+  border-bottom: 3px dotted currentColor; cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.scrub.locked { min-width: 0; border-bottom-color: transparent; cursor: default; }
+.steps { position: absolute; z-index: 5; display: flex; gap: 4px; padding: 4px; background: var(--bg); border: 1px solid var(--soft); border-radius: var(--round); }
+.steps button { min-width: 44px; padding: 0; font: 700 24px/1 var(--font); color: var(--ink); }
+.grab { cursor: grab; touch-action: pan-y; }
+.grab.dragging { cursor: grabbing; }
+.arrived { animation: arrive 1s ease-out 1; }
+@keyframes arrive { from { background: color-mix(in srgb, currentColor 35%, transparent); } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+svg { overflow: visible; }
+#check-report { white-space: pre-wrap; font: 14px/1.5 var(--mono); border-top: 2px solid var(--line); margin: 32px 16px; }
+</style>
+<style id="house-style">
+/* ===== HOUSE STYLE: paste the project's style.css here, if it has one. It overrides the kit's colours and fonts. ===== */
+</style>
+<style>
+/* ===== THIS EXPLORABLE'S STYLES: replace ===== */
+.sentence { font-size: 26px; margin: 0; }
+#count { color: var(--a); }
+.dot { fill: var(--a); }
+</style>
+</head>
+<body>
+<main>
+  <!-- ===== THIS EXPLORABLE'S SCREEN: replace ===== -->
+  <h1 class="sr">Starter</h1>
+  <p id="hint">Drag the number.</p>
+  <p class="sentence">Draw <span id="count"></span> dots.</p>
+  <svg id="stage" viewBox="0 0 800 120" aria-hidden="true"><g id="dots"></g></svg>
+  <p id="readout"></p>
+  <div class="row"><button id="reset" hidden>Reset</button></div>
+</main>
+<div id="live" class="sr" aria-live="polite"></div>
+
+<script id="model">
+/* ===== MODEL: replace. Pure functions only: settings in, everything the screen shows out. No page access. ===== */
+const START = { count: 3 };
+function model(s) {
+  return { dots: Array.from({ length: s.count }, (_, i) => i + 1) };
+}
+if (typeof module !== "undefined") module.exports = { START, model };
+</script>
+
+<script id="events">
+/* ===== EVENTS: from the project's profile. null sends nothing. Names and examples are in references/embedding.md ===== */
+const EVENTS = null;
+</script>
+
+<script id="kit" data-version="2">
+/* ===== KIT: keep. Each function is described in references/patterns.md ===== */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* State in one place. set() redraws at once. onSettle runs when the learner pauses, and again when they let go. */
+function createStore(initial, render, onSettle = () => {}, wait = 400) {
+  let state = structuredClone(initial), timer, held = false, moved = false, waiting = false;
+  const settle = () => { clearTimeout(timer); if (waiting) { waiting = false; onSettle(state); } };
+  return {
+    get: () => state,
+    set(patch) {
+      state = { ...state, ...patch };
+      waiting = true; if (held) moved = true;
+      render(state);
+      clearTimeout(timer); timer = setTimeout(settle, wait);
+    },
+    hold() { held = true; moved = false; },
+    release() { held = false; if (moved) { waiting = true; settle(); } },
+    isHeld: () => held,
+  };
+}
+
+/* Runs move(event, startEvent) while a pointer drags el. el must stay in the page for the whole drag.
+   If the release is missed, such as outside the window, the drag ends the next time the pointer moves or is lost. */
+function onDrag(el, { start = () => {}, move, end = () => {} }) {
+  let from = null;
+  el.addEventListener("pointerdown", e => {
+    if (e.button > 0 || start(e) === false) return;
+    from = e; el.classList.add("dragging");
+    try { el.setPointerCapture(e.pointerId); } catch {}
+  });
+  const stop = e => { if (from) { from = null; el.classList.remove("dragging"); end(e); } };
+  el.addEventListener("pointermove", e => { if (from) e.buttons ? move(e, from) : stop(e); });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) el.addEventListener(type, stop);
+  addEventListener("pointermove", e => { if (from && !e.buttons) stop(e); });
+  addEventListener("blur", e => stop(e));
+}
+
+/* Turns a pointer position into the coordinates used inside an SVG. */
+function svgPoint(svg, e) {
+  return new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+}
+
+/* How many SVG units make px screen pixels, so touch areas stay big enough when the drawing shrinks. */
+function svgUnits(svg, px) { return px / (svg.getScreenCTM()?.a || 1); }
+
+/* Reports a moment, if EVENTS gives it a name. The page sends nothing over the network: it tells the page it is
+   embedded in, which decides what to do. Call track() yourself for moments the kit cannot see. */
+function track(moment, props = {}) {
+  const on = typeof EVENTS === "object" && EVENTS, rule = on && EVENTS[moment];
+  if (!rule) return;
+  const all = { ...EVENTS.props, ...props };
+  const event = typeof rule === "string" ? { name: rule, props: all } : { name: rule.name, props: rule.props ? rule.props(all) : all };
+  document.dispatchEvent(new CustomEvent("explorable:event", { detail: event }));
+  if (parent !== window && location.hash !== "#check") parent.postMessage({ explorable: "event", ...event }, "*");
+}
+addEventListener("DOMContentLoaded", () => {
+  track("opened");
+  let started = false;
+  const start = e => {
+    if (started || e.key === "Tab" || !e.target.closest?.("button, input, select, .scrub, .grab")) return;
+    started = true; track("started");
+  };
+  for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, start, true);
+  document.addEventListener("click", e => {
+    const b = e.target.closest?.("button");
+    if (b && !b.closest(".steps")) track("pressed", { button: b.id || b.textContent.trim() });
+  }, true);
+  document.addEventListener("change", e => {
+    const i = e.target;   /* never text boxes: what a learner types is not reported */
+    if (i.id && i.matches("select, [type=range], [type=number], [type=checkbox], [type=radio]")) track("changed", { control: i.id, value: i.type === "checkbox" ? i.checked : i.value, how: "input" });
+  });
+  /* Tells the page it is embedded in how tall it is, so the frame can fit. */
+  if (parent !== window) new ResizeObserver(() =>
+    parent.postMessage({ explorable: "height", height: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
+});
+
+/* Less and more buttons beside el, for people who can tap or click but not drag. Returns { toggle, hide }. */
+function stepButtons(el, { less, more, name }) {
+  let box;
+  const hide = () => { box?.remove(); box = null; };
+  const show = () => {
+    box = document.createElement("span");
+    box.className = "steps"; box.setAttribute("role", "group"); box.setAttribute("aria-label", "Change " + name());
+    for (const [sign, word, go] of [["\u2212", "Less", less], ["+", "More", more]]) {
+      const b = document.createElement("button");
+      b.type = "button"; b.tabIndex = -1; b.textContent = sign; b.setAttribute("aria-label", `${word}: ${name()}`);
+      b.onpointerdown = e => e.preventDefault();
+      b.onclick = go;
+      box.append(b);
+    }
+    el.after(box);
+    box.style.top = el.offsetTop + el.offsetHeight + 4 + "px";
+    const left = el.offsetLeft + (el.offsetWidth - box.offsetWidth) / 2;
+    box.style.left = left + "px";
+    const r = box.getBoundingClientRect(), wide = document.documentElement.clientWidth;
+    box.style.left = left + Math.max(0, 4 - r.left) - Math.max(0, r.right - wide + 4) + "px";
+  };
+  addEventListener("pointerdown", e => { if (box && !box.contains(e.target) && !el.contains(e.target)) hide(); }, true);
+  addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+  return { toggle: () => box ? hide() : show(), hide };
+}
+
+/* A number learners drag sideways, change with arrow keys, or tap for less and more buttons. Call the function it returns from render(). */
+function scrubber(el, { store, key, min, max, step = 1, pixels = 18, label, text = v => String(v), locked = () => false }) {
+  let from, dragged = false, timer;
+  const put = (v, how) => {
+    v = clamp(Number((Math.round(v / step) * step).toFixed(6)), min, max);
+    if (v === store.get()[key]) return;
+    store.set({ [key]: v });
+    if (how) { clearTimeout(timer); timer = setTimeout(() => track("changed", { control: key, value: store.get()[key], how }), 400); }
+  };
+  const name = () => typeof label === "function" ? label() : label;
+  const steps = stepButtons(el, { name, less: () => put(store.get()[key] - step, "tap"), more: () => put(store.get()[key] + step, "tap") });
+  onDrag(el, {
+    start: () => { if (locked()) return false; from = store.get()[key]; dragged = false; store.hold(); },
+    move: (e, s) => {
+      if (!dragged && Math.abs(e.clientX - s.clientX) > 4) { dragged = true; steps.hide(); }
+      put(from + Math.round((e.clientX - s.clientX) / pixels) * step);
+    },
+    end: () => { store.release(); if (store.get()[key] !== from) track("changed", { control: key, value: store.get()[key], how: "drag" }); },
+  });
+  el.addEventListener("click", () => { if (!dragged && !locked()) steps.toggle(); });
+  el.addEventListener("keydown", e => {
+    if (locked()) return;
+    const v = store.get()[key];
+    const to = { ArrowRight: v + step, ArrowUp: v + step, ArrowLeft: v - step, ArrowDown: v - step, Home: min, End: max }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); put(to, "key");
+  });
+  return function draw() {
+    const v = store.get()[key], off = locked();
+    el.textContent = text(v);
+    if (off) steps.hide();
+    if (el.classList.contains("locked") && !off) el.classList.add("arrived");
+    el.classList.add("scrub"); el.classList.toggle("locked", off);
+    const attrs = { role: "slider", tabindex: 0, "aria-label": name(),
+      "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": v, "aria-valuetext": text(v) };
+    for (const [k, a] of Object.entries(attrs)) off ? el.removeAttribute(k) : el.setAttribute(k, a);
+  };
+}
+
+/* Says something to screen readers. Call it from onSettle, never on every change. */
+function announce(message) { $("#live").textContent = message; }
+
+/* Random numbers that repeat for the same seed, so a run can be replayed and checked. */
+function seeded(seed) {
+  return () => {
+    seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/* Behaviour map checks. They run only when the address ends in #check, and use the page as a learner would. */
+const user = {
+  key(el, key, times = 1) {
+    for (let i = 0; i < times; i++) el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  },
+  press(el) {
+    if (el.disabled || el.closest("[hidden]")) throw Error(`${el.id || el.textContent} cannot be pressed`);
+    el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
+  },
+  tap(el) {
+    const at = { bubbles: true, cancelable: true, pointerId: 1, button: 0 };
+    el.dispatchEvent(new PointerEvent("pointerdown", { ...at, buttons: 1 }));
+    el.dispatchEvent(new PointerEvent("pointerup", { ...at, buttons: 0 }));
+    el.dispatchEvent(new MouseEvent("click", at));
+  },
+  drag(el, dx, dy = 0, { release = true } = {}) {
+    const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+    const send = (type, f) => el.dispatchEvent(new PointerEvent(type, { clientX: x + dx * f, clientY: y + dy * f,
+      pointerId: 1, button: type === "pointermove" ? -1 : 0, buttons: type === "pointerup" ? 0 : 1, bubbles: true, cancelable: true }));
+    send("pointerdown", 0);
+    for (let i = 1; i <= 8; i++) send("pointermove", i / 8);
+    if (release) send("pointerup", 1);
+  },
+  pause: (ms = 450) => new Promise(r => setTimeout(r, ms)),
+};
+function same(actual, expected, what) {
+  const a = JSON.stringify(actual), b = JSON.stringify(expected);
+  if (a !== b) throw Error(`${what}: expected ${b}, saw ${a}`);
+}
+async function runChecks(checks, fresh) {
+  const lines = [];
+  let failed = 0;
+  addEventListener("error", e => { failed++; lines.push("FAIL  page error: " + e.message); });
+  for (const [name, check] of checks) {
+    try { await fresh(); await check(); lines.push("ok    " + name); }
+    catch (e) { failed++; lines.push(`FAIL  ${name}: ${e.message}`); }
+  }
+  await fresh();
+  const out = document.createElement("pre");
+  out.id = "check-report";
+  out.textContent = `CHECKS ${failed ? "FAILED" : "PASSED"}: ${checks.length} run, ${failed} failed\n` + lines.join("\n");
+  document.body.append(out);
+}
+</script>
+
+<script id="view">
+/* ===== VIEW: replace. render() draws the whole screen from the state, so the two can never disagree. ===== */
+const store = createStore(START, render, settled);
+const drawCount = scrubber($("#count"), { store, key: "count", min: 0, max: 12, label: "Number of dots" });
+
+function render(s) {
+  const m = model(s);
+  drawCount();
+  $("#dots").innerHTML = m.dots.map(i => `<circle class="dot" cx="${i * 60}" cy="60" r="18"/>`).join("");
+  $("#readout").textContent = `${m.dots.length} dots`;
+  $("#reset").hidden = s.count === START.count;
+}
+function settled(s) { announce(`${s.count} dots`); }
+$("#reset").onclick = () => store.set(START);
+render(store.get());
+</script>
+
+<script id="checks">
+/* ===== CHECKS: replace. One per behaviour map row. Expected values come from the brief, never from model(). ===== */
+/* SCENES: the busiest moments, so the accessibility scan sees more than the opening view. */
+const SCENES = { "most dots": () => store.set({ count: 12 }) };
+if (location.hash === "#check") {
+  const dots = () => $$("#dots .dot").length;
+  runChecks([
+    ["Row 1, opening view", () => same(dots(), 3, "dots")],
+    ["Row 2, drag the number up", () => { user.drag($("#count"), 36); same(dots(), 5, "dots"); }],
+    ["Row 3, lowest value", () => { user.key($("#count"), "Home"); same(dots(), 0, "dots"); }],
+    ["Row 4, highest value", () => { user.key($("#count"), "End"); same(dots(), 12, "dots"); }],
+    ["A missed release does not leave the drag stuck", () => {
+      user.drag($("#count"), 36, 0, { release: false }); same(store.isHeld(), true, "held");
+      dispatchEvent(new PointerEvent("pointermove", { buttons: 0 })); same(store.isHeld(), false, "held after moving on"); }],
+    ["Tapping gives buttons that do the same as dragging", () => {
+      user.tap($("#count")); const [less, more] = $$(".steps button");
+      user.press(more); same(dots(), 4, "dots after more"); user.press(less); user.press(less); same(dots(), 2, "dots after less");
+      user.tap(document.body); same($$(".steps").length, 0, "buttons after tapping elsewhere"); }],
+    ["Row 5, reset", () => { user.key($("#count"), "End"); user.press($("#reset")); same(dots(), 3, "dots"); }],
+  ], () => store.set(START));
+}
+</script>
+</body>
+</html>

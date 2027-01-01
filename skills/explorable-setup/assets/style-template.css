@@ -1,0 +1,23 @@
+/* House style for explorables. Taken from: <source>, <date>.
+   Contrast needed against --bg: 4.5 for --ink and --soft, 3 for --focus and the idea colours, 4.5 if they colour text. */
+:root {
+  --bg: #ffffff;      /* page */
+  --panel: #f4f4f2;   /* buttons and boxes */
+  --ink: #222222;     /* main text and shapes */
+  --soft: #595959;    /* quieter text */
+  --line: #c9c9c9;    /* borders that carry no meaning */
+  --focus: #1f5fd0;   /* outline on the focused control */
+  /* One colour per idea. They must be easy to tell apart, including for colour-blind readers. */
+  --a: #1b7a3d;
+  --b: #b3261e;
+  --c: #1f5fd0;
+  --font: system-ui, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  --round: 8px;
+}
+
+/* Keep this even when the project is light only, so switching later is easy. */
+:root[data-theme="dark"] {
+  --bg: #17181a; --panel: #222427; --ink: #ececec; --soft: #b3b3b3; --line: #4b4d52; --focus: #8ab4ff;
+  --a: #6fd08c; --b: #ff8a80; --c: #8ab4ff;
+}

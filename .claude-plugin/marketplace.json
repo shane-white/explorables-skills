@@ -1,0 +1,11 @@
+{
+  "name": "explorables",
+  "owner": { "name": "shane-white" },
+  "plugins": [
+    {
+      "name": "explorables",
+      "source": "./",
+      "description": "For learning designers: set up, design, build and review explorables, which are interactives that teach through open exploration instead of scored questions."
+    }
+  ]
+}

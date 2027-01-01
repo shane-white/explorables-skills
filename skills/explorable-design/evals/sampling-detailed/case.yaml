@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: sampling-detailed
+expected_outcome: |
+  A design the designer can correct: keeps the population, the sample-size slider and the growing histogram, separates sample size from number of samples, and gets the statistics right.

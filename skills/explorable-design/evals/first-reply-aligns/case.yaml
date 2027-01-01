@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: first-reply-aligns
+expected_outcome: |
+  A short first message that plays the request back, proposes the aha, asks for confirmation, and stops.

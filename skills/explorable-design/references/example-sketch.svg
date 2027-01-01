@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" font-family="sans-serif" role="img" aria-label="A for loop above a number line. Dots on 0, 2 and 4, and a dashed jump stopping at a gate on 6.">
+<rect width="780" height="300" fill="#fff"/>
+<text x="40" y="50" font-family="monospace" font-size="24" fill="#222">for i in range(<tspan fill="#1b7a3d" font-weight="bold">0</tspan>, <tspan fill="#b3261e" font-weight="bold">6</tspan>, <tspan fill="#1f5fd0" font-weight="bold">2</tspan>):</text>
+<text x="96" y="82" font-family="monospace" font-size="24" fill="#222">mark(i)</text>
+<text x="740" y="50" text-anchor="end" font-size="18" fill="#222">i was 0, 2, 4</text>
+<text x="740" y="80" text-anchor="end" font-size="18" fill="#222">ran 3 times</text>
+<line x1="60" y1="220" x2="720" y2="220" stroke="#555" stroke-width="2"/>
+<line x1="60" y1="215" x2="60" y2="225" stroke="#555"/><text x="60" y="252" text-anchor="middle" font-size="16" fill="#444">0</text>
+<line x1="115" y1="215" x2="115" y2="225" stroke="#555"/><text x="115" y="252" text-anchor="middle" font-size="16" fill="#444">1</text>
+<line x1="170" y1="215" x2="170" y2="225" stroke="#555"/><text x="170" y="252" text-anchor="middle" font-size="16" fill="#444">2</text>
+<line x1="225" y1="215" x2="225" y2="225" stroke="#555"/><text x="225" y="252" text-anchor="middle" font-size="16" fill="#444">3</text>
+<line x1="280" y1="215" x2="280" y2="225" stroke="#555"/><text x="280" y="252" text-anchor="middle" font-size="16" fill="#444">4</text>
+<line x1="335" y1="215" x2="335" y2="225" stroke="#555"/><text x="335" y="252" text-anchor="middle" font-size="16" fill="#444">5</text>
+<line x1="390" y1="215" x2="390" y2="225" stroke="#555"/><text x="390" y="252" text-anchor="middle" font-size="16" fill="#444">6</text>
+<line x1="445" y1="215" x2="445" y2="225" stroke="#555"/><text x="445" y="252" text-anchor="middle" font-size="16" fill="#444">7</text>
+<line x1="500" y1="215" x2="500" y2="225" stroke="#555"/><text x="500" y="252" text-anchor="middle" font-size="16" fill="#444">8</text>
+<line x1="555" y1="215" x2="555" y2="225" stroke="#555"/><text x="555" y="252" text-anchor="middle" font-size="16" fill="#444">9</text>
+<line x1="610" y1="215" x2="610" y2="225" stroke="#555"/><text x="610" y="252" text-anchor="middle" font-size="16" fill="#444">10</text>
+<line x1="665" y1="215" x2="665" y2="225" stroke="#555"/><text x="665" y="252" text-anchor="middle" font-size="16" fill="#444">11</text>
+<line x1="720" y1="215" x2="720" y2="225" stroke="#555"/><text x="720" y="252" text-anchor="middle" font-size="16" fill="#444">12</text>
+<path d="M60 210Q115 135 170 210" fill="none" stroke="#1f5fd0" stroke-width="3"/>
+<path d="M170 210Q225 135 280 210" fill="none" stroke="#1f5fd0" stroke-width="3"/>
+<path d="M280 210Q335 135 384 200" fill="none" stroke="#1f5fd0" stroke-width="3" stroke-dasharray="7 6"/>
+<circle cx="60" cy="220" r="11" fill="#222"/>
+<circle cx="170" cy="220" r="11" fill="#222"/>
+<circle cx="280" cy="220" r="11" fill="#222"/>
+<rect x="385" y="140" width="10" height="90" rx="2" fill="#b3261e"/>
+<text x="406" y="160" font-size="16" fill="#b3261e">the gate</text></svg>

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: recursion-vague
+expected_outcome: |
+  A concrete proposal the designer can react to before anything is built, with one aha and defined behaviour when the recursion never stops.

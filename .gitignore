@@ -1,0 +1,11 @@
+# Built packages: python scripts/package.py makes a fresh one
+*.plugin
+*.skill
+
+# Results of trying the skills out
+*-workspace/
+explorable-design-results.html
+
+__pycache__/
+.DS_Store
+.claude/settings.local.json
